@@ -225,6 +225,12 @@ export default function DesignSystemPage() {
               texto: "Texto de apoio fictício da abertura sem retrato.",
             },
             {
+              tipo: "video",
+              chamada: "Vídeo (exemplo)",
+              titulo: "Título fictício do vídeo",
+              texto: "Sem link publicado, o espaço aparece como em breve.",
+            },
+            {
               tipo: "jornada",
               titulo: "Jornada (exemplo)",
               etapas: [

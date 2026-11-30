@@ -11,6 +11,7 @@ export const EVENTOS_MEDICAO = [
   "diagnostico_cadastro",
   "diagnostico_enviado",
   "newsletter",
+  "video_inicio",
 ] as const;
 export type EventoMedicao = (typeof EVENTOS_MEDICAO)[number];
 

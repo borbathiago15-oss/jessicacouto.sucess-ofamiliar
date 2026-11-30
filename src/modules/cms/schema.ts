@@ -54,6 +54,18 @@ export const ROTULO_ICONE_PERFIL: Record<(typeof ICONES_PERFIL)[number], string>
   socio: "Sócios e herdeiros",
 };
 
+/**
+ * Identificador de um vídeo do YouTube a partir do link de compartilhamento
+ * (youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID, /embed/ID). Null se não for um.
+ */
+export function idDoYoutube(url: string): string | null {
+  const m =
+    /^https:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?:[?&#/].*)?$/.exec(
+      url.trim(),
+    );
+  return m ? m[1]! : null;
+}
+
 /** Formatos da abertura (hero). */
 export const FORMATOS_HERO = ["retrato", "invertido", "panorama", "simples"] as const;
 export const ROTULO_FORMATO_HERO: Record<(typeof FORMATOS_HERO)[number], string> = {
@@ -287,6 +299,21 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
     naoEPara: z.array(texto(200)).min(1).max(6),
     cta: cta.optional(),
   }),
+  // Vídeo curto (YouTube). Sem link, o espaço aparece como "em breve".
+  z.object({
+    tipo: z.literal("video"),
+    chamada: texto(80).optional(),
+    titulo: texto(160),
+    texto: texto(400).optional(),
+    url: z
+      .string()
+      .trim()
+      .max(200)
+      .refine((v) => idDoYoutube(v) !== null, "Cole o link de compartilhamento do YouTube.")
+      .optional(),
+    capa: imagem.optional(),
+    duracao: texto(20).optional(),
+  }),
 ]);
 
 export const conteudoSchema = z.object({ blocos: z.array(blocoSchema).max(40) });
@@ -357,6 +384,7 @@ export const ROTULO_BLOCO: Record<TipoBloco, string> = {
   frase: "Frase de passagem (faixa)",
   jornada: "Jornada (antes, durante, depois)",
   filtro: "Para quem é e para quem não é",
+  video: "Vídeo",
 };
 
 /** Bloco novo, vazio mas válido como rascunho editável. */
@@ -453,6 +481,8 @@ export function blocoVazio(tipo: TipoBloco): Bloco {
           { momento: "Depois", titulo: "Etapa", descricao: "Descrição" },
         ],
       };
+    case "video":
+      return { tipo, titulo: "Título do vídeo" };
     case "filtro":
       return {
         tipo,

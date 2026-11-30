@@ -1616,6 +1616,46 @@ function CamposBloco({
           </div>
         </div>
       );
+    case "video":
+      return (
+        <div className="grid gap-3">
+          <Texto
+            id={`${id}-chamada`}
+            rotulo="Chamada (opcional)"
+            valor={b.chamada ?? ""}
+            onChange={(v) => onChange({ ...b, chamada: opcional(v) })}
+          />
+          <Texto
+            id={`${id}-titulo`}
+            rotulo="Título"
+            valor={b.titulo}
+            onChange={(v) => onChange({ ...b, titulo: v })}
+          />
+          <Texto
+            id={`${id}-texto`}
+            rotulo="Texto ao lado do vídeo (opcional)"
+            valor={b.texto ?? ""}
+            onChange={(v) => onChange({ ...b, texto: opcional(v) })}
+          />
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,.5fr)]">
+            <Texto
+              id={`${id}-url`}
+              rotulo="Link do YouTube (vazio = “Vídeo em breve”)"
+              valor={b.url ?? ""}
+              onChange={(v) => onChange({ ...b, url: opcional(v) })}
+            />
+            <Texto
+              id={`${id}-duracao`}
+              rotulo="Duração (ex.: 1 min 20 s)"
+              valor={b.duracao ?? ""}
+              onChange={(v) => onChange({ ...b, duracao: opcional(v) })}
+            />
+          </div>
+          {imagemInput(b.capa ? "Trocar a capa do vídeo" : "Capa do vídeo (opcional)", (path) =>
+            onChange({ ...b, capa: { path, alt: b.capa?.alt ?? "Capa do vídeo" } }),
+          )}
+        </div>
+      );
     case "frase":
       return (
         <div className="grid gap-3">
