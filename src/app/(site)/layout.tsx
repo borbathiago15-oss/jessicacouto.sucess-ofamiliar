@@ -55,6 +55,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
                 </span>
               </span>
             </span>
+            {/* Dados da empresa: provisórios (XXX) até a Jéssica informar os definitivos. */}
+            <p className="text-blush m-0 basis-full text-[13px] sm:order-last">
+              Cidade: XXX · E-mail: XXX · CNPJ: XXX
+            </p>
             <nav aria-label="Privacidade" className="flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/privacidade" className="text-porcelana underline">
                 Política de Privacidade
