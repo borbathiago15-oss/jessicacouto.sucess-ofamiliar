@@ -2,11 +2,17 @@ import Link from "next/link";
 import { Newsletter } from "@/components/site/newsletter";
 import type { ReactNode } from "react";
 import { BannerCookies } from "@/components/site/banner-cookies";
+import { BarraAcao } from "@/components/site/barra-acao";
 import { Cabecalho } from "@/components/site/cabecalho";
+import { Medicao } from "@/components/site/medicao";
 import { Monograma } from "@/components/ui";
-import { PAGINAS_SITE } from "@/modules/cms/schema";
+import { buscarPaginaPublicada } from "@/modules/cms/queries";
+import { PAGINAS_SITE, whatsappDaPagina } from "@/modules/cms/schema";
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  // O WhatsApp da barra do celular é o mesmo publicado em "Vamos conversar".
+  const contato = await buscarPaginaPublicada("contato");
+  const whatsapp = contato ? whatsappDaPagina(contato.conteudo) : undefined;
   // Artigos entram no menu antes de "Vamos conversar".
   const paginas = PAGINAS_SITE.filter((p) => p.menu).map((p) => ({
     chave: p.slug,
@@ -49,6 +55,10 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                 </span>
               </span>
             </span>
+            {/* Dados da empresa: provisórios (XXX) até a Jéssica informar os definitivos. */}
+            <p className="text-blush m-0 basis-full text-[13px] sm:order-last">
+              Cidade: XXX · E-mail: XXX · CNPJ: XXX
+            </p>
             <nav aria-label="Privacidade" className="flex flex-wrap gap-x-5 gap-y-2">
               <Link href="/privacidade" className="text-porcelana underline">
                 Política de Privacidade
@@ -63,7 +73,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+      <BarraAcao whatsapp={whatsapp} />
       <BannerCookies />
+      <Medicao />
     </div>
   );
 }

@@ -6,9 +6,11 @@ import { ROTULO_TEMA, TEMAS, type ArtigoMeta, type Tema } from "@/modules/cms/ar
 import { Botao, Cartao, Selo, campoClasses } from "@/components/ui";
 import {
   CANAIS_CONTATO,
+  FORMATOS_HERO,
   ICONES_PERFIL,
   ROTULO_BLOCO,
   ROTULO_CANAL,
+  ROTULO_FORMATO_HERO,
   ROTULO_ICONE_PERFIL,
   ROTULO_TOM_FAIXA,
   TONS_FAIXA,
@@ -527,6 +529,23 @@ function CamposBloco({
     case "hero":
       return (
         <div className="grid gap-3">
+          <label htmlFor={`${id}-formato`} className={rotuloCampo}>
+            Formato da abertura
+            <select
+              id={`${id}-formato`}
+              className={campoClasses}
+              value={b.formato ?? "retrato"}
+              onChange={(e) =>
+                onChange({ ...b, formato: e.target.value as (typeof FORMATOS_HERO)[number] })
+              }
+            >
+              {FORMATOS_HERO.map((f) => (
+                <option key={f} value={f}>
+                  {ROTULO_FORMATO_HERO[f]}
+                </option>
+              ))}
+            </select>
+          </label>
           <Texto
             id={`${id}-chamada`}
             rotulo="Chamada (opcional)"

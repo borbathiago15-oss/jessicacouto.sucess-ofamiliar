@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
+import { publicEnv } from "@/lib/env/public";
 import "./globals.css";
 
 // Fontes baixadas no build e servidas pelo próprio site (sem chamadas ao Google em produção).
@@ -18,8 +19,15 @@ export const metadata: Metadata = {
     default: "JC | Sucessão de Sucesso",
     template: "%s · JC | Sucessão de Sucesso",
   },
-  // Página em construção: não indexar até o lançamento aprovado.
-  robots: { index: false, follow: false },
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+  // Prévia de compartilhamento (WhatsApp, LinkedIn): a imagem vem de opengraph-image.tsx.
+  openGraph: { type: "website", locale: "pt_BR", siteName: "JC | Sucessão de Sucesso" },
+  twitter: { card: "summary_large_image" },
+  // Não indexar até o lançamento aprovado: só o ambiente de produção libera os buscadores.
+  robots:
+    publicEnv.NEXT_PUBLIC_APP_ENV === "production"
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -54,6 +54,15 @@ export const ROTULO_ICONE_PERFIL: Record<(typeof ICONES_PERFIL)[number], string>
   socio: "Sócios e herdeiros",
 };
 
+/** Formatos da abertura (hero). */
+export const FORMATOS_HERO = ["retrato", "invertido", "panorama", "simples"] as const;
+export const ROTULO_FORMATO_HERO: Record<(typeof FORMATOS_HERO)[number], string> = {
+  retrato: "Foto à direita",
+  invertido: "Foto à esquerda",
+  panorama: "Foto larga abaixo do texto",
+  simples: "Só texto",
+};
+
 /** Fundo das faixas de largura total: verde profundo ou bege. */
 export const TONS_FAIXA = ["escuro", "claro"] as const;
 export const ROTULO_TOM_FAIXA: Record<(typeof TONS_FAIXA)[number], string> = {
@@ -76,6 +85,8 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
     ctaPrimario: cta.optional(),
     ctaSecundario: cta.optional(),
     imagem: imagem.optional(),
+    // Onde a foto entra; sem foto (ou "simples"), a abertura é só texto. Padrão: foto à direita.
+    formato: z.enum(FORMATOS_HERO).optional(),
   }),
   z.object({
     tipo: z.literal("texto"),
@@ -283,6 +294,29 @@ export const conteudoSchema = z.object({ blocos: z.array(blocoSchema).max(40) })
 export type Bloco = z.infer<typeof blocoSchema>;
 export type TipoBloco = Bloco["tipo"];
 export type Conteudo = z.infer<typeof conteudoSchema>;
+
+/**
+ * Descrição da página para buscadores e para a prévia de compartilhamento: o texto de
+ * apoio da abertura, cortado em uma frase curta. Sem abertura com texto, não há descrição.
+ */
+export function descricaoDaPagina(conteudo: Conteudo, limite = 160): string | undefined {
+  const abertura = conteudo.blocos.find((b) => b.tipo === "hero");
+  const texto = abertura?.tipo === "hero" ? abertura.texto : undefined;
+  if (!texto) return undefined;
+  if (texto.length <= limite) return texto;
+  const corte = texto.slice(0, limite - 1);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), 1)).replace(/[\s,;:.]+$/, "")}…`;
+}
+
+/** Link de WhatsApp publicado num bloco "Contatos", se houver. */
+export function whatsappDaPagina(conteudo: Conteudo): string | undefined {
+  for (const b of conteudo.blocos) {
+    if (b.tipo !== "contatos") continue;
+    const item = b.itens.find((i) => i.canal === "whatsapp" && i.href.startsWith("https://"));
+    if (item) return item.href;
+  }
+  return undefined;
+}
 
 /** Páginas do site e navegação (estrutura do Documento Mestre §4.1). */
 export const PAGINAS_SITE = [

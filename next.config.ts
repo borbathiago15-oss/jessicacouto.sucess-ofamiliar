@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Envio de imagens do CMS (até 5 MB) por Server Action.
   experimental: { serverActions: { bodySizeLimit: "27mb" } },
+  // Otimizador de imagens: só mídias publicadas do CMS e arquivos da marca.
+  images: {
+    localPatterns: [{ pathname: "/midia/**" }, { pathname: "/brand/**" }],
+    formats: ["image/webp"],
+    // As mídias têm nome único (uuid); o arquivo otimizado pode ficar um mês em cache.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

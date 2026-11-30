@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Botao, campoClasses } from "@/components/ui";
+import { medir } from "@/lib/medicao";
 import {
   faltaResponder,
   type FormularioPublico,
@@ -23,9 +24,23 @@ export function FormularioDiagnostico({ f }: { f: FormularioPublico }) {
   const [inicio, setInicio] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  const total = f.perguntas.length;
+  const enviado = estado.status === "pronto";
+
+  // Funil do diagnóstico: começou, chegou a cada pergunta, chegou ao cadastro, enviou.
+  useEffect(() => {
+    medir("diagnostico_inicio");
+  }, []);
+  useEffect(() => {
+    if (passo > 0)
+      medir(passo < total ? "diagnostico_passo" : "diagnostico_cadastro", { passo: passo + 1 });
+  }, [passo, total]);
+  useEffect(() => {
+    if (enviado) medir("diagnostico_enviado");
+  }, [enviado]);
+
   if (estado.status === "pronto") return <Resultado r={estado.resultado} />;
 
-  const total = f.perguntas.length;
   const naPergunta = passo < total;
   const p = naPergunta ? f.perguntas[passo]! : null;
 

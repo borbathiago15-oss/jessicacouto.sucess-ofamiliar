@@ -5,9 +5,11 @@ import {
   blocoSchema,
   blocoVazio,
   conteudoSchema,
+  descricaoDaPagina,
   linkSchema,
   midiaPathSchema,
   ROTULO_BLOCO,
+  whatsappDaPagina,
   type TipoBloco,
 } from "@/modules/cms/schema";
 
@@ -182,5 +184,44 @@ describe("blocos de ritmo da página (frase, jornada, filtro)", () => {
     expect(
       blocoSchema.safeParse({ ...faq, cta: { rotulo: "Ir", href: "javascript:alert(1)" } }).success,
     ).toBe(false);
+  });
+});
+
+describe("descrição e WhatsApp tirados do conteúdo", () => {
+  const pagina = (blocos: unknown[]) => conteudoSchema.parse({ blocos });
+  it("usa o texto da abertura e corta em palavra inteira, com reticências", () => {
+    expect(descricaoDaPagina(pagina([{ tipo: "hero", titulo: "T", texto: "Texto curto." }]))).toBe(
+      "Texto curto.",
+    );
+    const longo = descricaoDaPagina(
+      pagina([{ tipo: "hero", titulo: "T", texto: "palavra ".repeat(40).trim() }]),
+    )!;
+    expect(longo.length).toBeLessThanOrEqual(160);
+    expect(longo.endsWith("palavra…")).toBe(true);
+  });
+  it("sem abertura com texto, não inventa descrição", () => {
+    expect(descricaoDaPagina(pagina([{ tipo: "hero", titulo: "T" }]))).toBeUndefined();
+    expect(descricaoDaPagina(pagina([{ tipo: "texto", paragrafos: ["P"] }]))).toBeUndefined();
+  });
+  it("acha o WhatsApp do bloco de contatos e ignora os outros canais", () => {
+    const c = pagina([
+      {
+        tipo: "contatos",
+        itens: [
+          { canal: "email", rotulo: "E-mail", href: "mailto:pessoa@exemplo.test" },
+          { canal: "whatsapp", rotulo: "WhatsApp", href: "https://wa.me/550000000000" },
+        ],
+      },
+    ]);
+    expect(whatsappDaPagina(c)).toBe("https://wa.me/550000000000");
+    expect(whatsappDaPagina(pagina([{ tipo: "texto", paragrafos: ["P"] }]))).toBeUndefined();
+  });
+  it("a abertura aceita o formato simples e recusa formato desconhecido", () => {
+    expect(blocoSchema.safeParse({ tipo: "hero", titulo: "T", formato: "simples" }).success).toBe(
+      true,
+    );
+    expect(blocoSchema.safeParse({ tipo: "hero", titulo: "T", formato: "video" }).success).toBe(
+      false,
+    );
   });
 });

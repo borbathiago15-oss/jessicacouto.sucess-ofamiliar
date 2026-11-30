@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { urlMidia } from "@/components/site/blocos";
+import { ImagemCms } from "@/components/site/blocos";
 import { Chamada, FioContinuidade, Titulo } from "@/components/ui";
 import { ROTULO_TEMA, TEMAS, type Tema } from "@/modules/cms/artigos";
 import { listarArtigosPublicados } from "@/modules/cms/queries";
@@ -73,10 +73,11 @@ export default async function ArtigosPage({
         <>
           <article className="border-linho bg-papel grid gap-6 overflow-hidden rounded-3xl border md:grid-cols-[1.1fr_1fr]">
             {destaque.artigo.capa ? (
-              // eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia
-              <img
-                src={urlMidia(destaque.artigo.capa.path)}
+              <ImagemCms
+                path={destaque.artigo.capa.path}
                 alt={destaque.artigo.capa.alt}
+                sizes="(min-width: 768px) 640px, 100vw"
+                prioridade
                 className="h-full max-h-[380px] w-full object-cover"
               />
             ) : (

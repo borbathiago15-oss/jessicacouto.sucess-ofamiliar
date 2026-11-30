@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Blocos, CapaDesenhada, urlMidia } from "@/components/site/blocos";
+import { Blocos, CapaDesenhada, ImagemCms } from "@/components/site/blocos";
 import { BotaoLink, Chamada, FioContinuidade, Monograma } from "@/components/ui";
 import { relacionados, ROTULO_TEMA, tempoDeLeitura } from "@/modules/cms/artigos";
 import { buscarArtigoPublicado, listarArtigosPublicados } from "@/modules/cms/queries";
@@ -80,10 +80,11 @@ export default async function ArtigoPage({ params }: Props) {
       </header>
 
       {meta.capa ? (
-        // eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia
-        <img
-          src={urlMidia(meta.capa.path)}
+        <ImagemCms
+          path={meta.capa.path}
           alt={meta.capa.alt}
+          sizes="(min-width: 1240px) 1208px, 100vw"
+          prioridade
           className="max-h-[440px] w-full rounded-3xl object-cover"
         />
       ) : null}
