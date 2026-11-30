@@ -38,6 +38,12 @@ export const artigoMetaSchema = z.object({
     .max(300, "O resumo pode ter até 300 caracteres."),
   tema: z.enum(TEMAS),
   capa: z.object({ path: midiaPathSchema, alt: z.string().trim().min(1).max(200) }).optional(),
+  // Data de publicação mostrada no site (AAAA-MM-DD). Sem ela, vale a data em que o
+  // artigo foi publicado no sistema.
+  publicadoEm: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Data de publicação inválida.")
+    .optional(),
 });
 export type ArtigoMeta = z.infer<typeof artigoMetaSchema>;
 

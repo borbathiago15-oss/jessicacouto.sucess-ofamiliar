@@ -249,6 +249,16 @@ export function Editor({
                 onChange={(e) => mudarMeta({ resumo: e.target.value })}
               />
             </label>
+            <label htmlFor="art-data" className={rotuloCampo}>
+              Data de publicação (opcional; em branco, vale o dia em que foi publicado aqui)
+              <input
+                id="art-data"
+                type="date"
+                className={`${campoClasses} max-w-[12rem]`}
+                value={meta.publicadoEm ?? ""}
+                onChange={(e) => mudarMeta({ publicadoEm: e.target.value || undefined })}
+              />
+            </label>
             <label htmlFor="art-tema" className={rotuloCampo}>
               Tema
               <select
