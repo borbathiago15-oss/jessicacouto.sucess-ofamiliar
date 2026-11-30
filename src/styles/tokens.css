@@ -26,6 +26,9 @@
   --color-terra-escuro: #0a2a20;
   --color-champanhe: #c8a565;
   --color-salvia: #6f8f7e;
+  /* Âmbar de ação: só em botões e números de destaque do site, nunca em enfeite. */
+  --color-acao: #e2a52e;
+  --color-acao-forte: #cf941f;
 
   /* Texto */
   --color-cacau: #302d29;

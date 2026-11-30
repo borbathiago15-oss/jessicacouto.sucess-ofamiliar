@@ -15,10 +15,12 @@ type Tamanho = "normal" | "pequeno";
 const baseBotao =
   "inline-flex items-center justify-center gap-2 rounded-full border font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 const variantes: Record<Variante, string> = {
+  // "botao-primario" e "botao-secundario" são ganchos: no site público o tema troca a cor
+  // de ação (ver .tema-site em globals.css); no sistema os botões seguem verdes.
   primario:
-    "border-terra-texto bg-terra-texto text-white hover:bg-terra-escuro hover:border-terra-escuro",
+    "botao-primario border-terra-texto bg-terra-texto text-white hover:bg-terra-escuro hover:border-terra-escuro",
   secundario:
-    "border-blush-2 bg-transparent text-terra-texto hover:border-terra-texto hover:bg-papel",
+    "botao-secundario border-blush-2 bg-transparent text-terra-texto hover:border-terra-texto hover:bg-papel",
 };
 const tamanhos: Record<Tamanho, string> = {
   normal: "px-5 py-2.5 text-[15px]",

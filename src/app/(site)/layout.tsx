@@ -26,7 +26,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   ];
   return (
     // A página ocupa sempre a tela inteira: o rodapé fica no pé da tela mesmo com pouco conteúdo.
-    <div className="flex min-h-dvh flex-col">
+    <div className="tema-site flex min-h-dvh flex-col">
       <a
         href="#conteudo"
         className="bg-papel sr-only z-50 rounded-lg px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 print:hidden"

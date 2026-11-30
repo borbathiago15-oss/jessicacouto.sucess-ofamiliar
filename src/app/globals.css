@@ -50,6 +50,37 @@ a {
   /* A cor se estende 100vw para cada lado, só na horizontal, sem criar rolagem. */
   border-image: conic-gradient(var(--faixa-cor) 0 0) fill 0 / 0 / 0 100vw;
 }
+/*
+ * Tema do site público. A cor de ação é o âmbar: tudo o que se clica para avançar
+ * (botão principal) usa só essa cor, para se destacar do verde dos títulos e faixas.
+ * Os cartões ficam em branco puro para ganhar relevo sobre o fundo bege.
+ */
+.tema-site {
+  --color-papel: #ffffff;
+}
+.tema-site .botao-primario {
+  border-color: var(--color-acao);
+  background-color: var(--color-acao);
+  color: var(--color-terra-escuro);
+}
+.tema-site .botao-primario:hover {
+  border-color: var(--color-acao-forte);
+  background-color: var(--color-acao-forte);
+}
+/* Sobre verde profundo, o botão secundário vira contorno claro. */
+.tema-site .faixa-escura .botao-secundario {
+  border-color: var(--color-salvia);
+  color: var(--color-porcelana);
+}
+.tema-site .faixa-escura .botao-secundario:hover {
+  border-color: var(--color-porcelana);
+  background-color: var(--color-terra-escuro);
+}
+/* Abertura em faixa escura encosta no cabeçalho (cobre o respiro do topo). */
+.site-principal .faixa-topo {
+  margin-top: -2.5rem;
+}
+
 /* No site, a última faixa da página cobre o respiro do fim e encosta no rodapé. */
 .site-principal .faixa-ultima {
   margin-bottom: -7rem;

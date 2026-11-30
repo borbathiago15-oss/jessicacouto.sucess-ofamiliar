@@ -60,7 +60,7 @@ export function Newsletter() {
             <Botao
               type="submit"
               disabled={enviando}
-              className="!bg-champanhe !text-terra-escuro hover:!bg-blush"
+              className="!border-acao !bg-acao !text-terra-escuro hover:!border-acao-forte hover:!bg-acao-forte"
             >
               {enviando ? "Enviando..." : "Assinar"}
             </Botao>
