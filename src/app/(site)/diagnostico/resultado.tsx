@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Botao, botaoClasses, FaixaDocumento, FioContinuidade } from "@/components/ui";
 import {
+  indiceDePreparo,
+  listaEmPortugues,
   mapaDeTemas,
   planoNoventaDias,
   ROTULO_LEITURA,
@@ -55,6 +57,7 @@ function Regua({ nivel }: { nivel: NivelLeitura }) {
 export function Resultado({ r }: { r: ResultadoDiagnostico }) {
   const temas = mapaDeTemas(r.leituras);
   const plano = planoNoventaDias(r.leituras);
+  const indice = indiceDePreparo(r.leituras);
   const temLeituraDeRisco = r.leituras.some((l) => l.chave === "riscos");
   const hoje = dataDeHoje();
 
@@ -81,6 +84,45 @@ export function Resultado({ r }: { r: ResultadoDiagnostico }) {
         {r.abertura ? <p className="m-0 max-w-[62ch] text-lg">{r.abertura}</p> : null}
         <FioContinuidade className="max-w-[22rem]" />
       </header>
+
+      {indice ? (
+        <section
+          aria-labelledby="indice"
+          data-testid="diagnostico-indice"
+          className="border-linho grid gap-5 rounded-[18px] border p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-8 print:break-inside-avoid"
+        >
+          <p className="m-0 flex items-baseline gap-2">
+            <b className="font-display text-terra-texto text-[clamp(3.6rem,9vw,5.2rem)] leading-none font-semibold">
+              {indice.valor}
+            </b>
+            <span className="text-mudo text-lg">de 100</span>
+          </p>
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 id="indice" className="font-display m-0 text-[1.5rem] leading-tight">
+                Índice de preparo para a sucessão
+              </h3>
+              <SeloLeitura nivel={indice.faixa} />
+            </div>
+            <div
+              className="bg-linho h-2.5 overflow-hidden rounded-full"
+              role="img"
+              aria-label={`${indice.valor} de 100`}
+            >
+              <div
+                className={`${TOM_LEITURA[indice.faixa].cor} h-full rounded-full`}
+                style={{ width: `${Math.max(indice.valor, 3)}%` }}
+              />
+            </div>
+            <p className="text-mudo m-0 max-w-[60ch] text-[14.5px]">
+              Média {indice.temas.length === 1 ? "do tema" : "dos temas"}{" "}
+              {listaEmPortugues(indice.temas)}, em que cada resposta vale 0, 50 ou 100. Mostra o
+              quanto a sucessão já está estruturada pelas suas respostas; não avalia a empresa nem
+              as pessoas.
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       {temas.length ? (
         <section aria-labelledby="mapa" className="grid gap-5">

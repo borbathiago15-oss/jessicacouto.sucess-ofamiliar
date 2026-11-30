@@ -7,6 +7,8 @@ import {
   planoNoventaDias,
   type FormularioPublico,
   type Leitura,
+  indiceDePreparo,
+  listaEmPortugues,
 } from "@/modules/diagnostico/schema";
 import { diagnosticoFicticio } from "../fixtures/diagnostico-ficticio";
 
@@ -114,5 +116,50 @@ describe("leitura do resultado", () => {
       l("F", "construcao", "fazer F"),
     ]);
     expect(plano.map((p) => p.fazer)).toEqual(["fazer C", "fazer A", "fazer E"]);
+  });
+});
+
+describe("índice de preparo", () => {
+  const l = (
+    dimensao: string,
+    nivel: "atencao" | "construcao" | "estruturado",
+    indice?: boolean,
+  ) => ({
+    chave: dimensao.toLowerCase(),
+    dimensao,
+    resposta: "R",
+    nivel,
+    porque: "P",
+    fazer: "F",
+    indice,
+  });
+  it("é a média dos temas que entram, com 0, 50 e 100 por nível", () => {
+    const i = indiceDePreparo([l("A", "estruturado", true), l("B", "atencao", true)]);
+    expect(i).toEqual({ valor: 50, faixa: "construcao", temas: ["A", "B"] });
+    expect(indiceDePreparo([l("A", "construcao", true), l("B", "estruturado", true)])?.valor).toBe(
+      75,
+    );
+  });
+  it("ignora temas fora do índice e usa o nível mais sensível do tema", () => {
+    const i = indiceDePreparo([
+      l("A", "estruturado", true),
+      l("A", "atencao", true),
+      l("Fora", "atencao", false),
+    ]);
+    expect(i).toEqual({ valor: 0, faixa: "atencao", temas: ["A"] });
+  });
+  it("sem tema no índice (ou resultado antigo), não há número", () => {
+    expect(indiceDePreparo([l("A", "estruturado"), l("B", "atencao", false)])).toBeNull();
+    expect(indiceDePreparo([])).toBeNull();
+  });
+  it("faixas: até 33 pede atenção, até 66 em construção, acima estruturado", () => {
+    expect(indiceDePreparo([l("A", "atencao", true)])?.faixa).toBe("atencao");
+    expect(indiceDePreparo([l("A", "construcao", true)])?.faixa).toBe("construcao");
+    expect(indiceDePreparo([l("A", "estruturado", true)])?.faixa).toBe("estruturado");
+  });
+  it("lista nomes em português", () => {
+    expect(listaEmPortugues(["A"])).toBe("A");
+    expect(listaEmPortugues(["A", "B"])).toBe("A e B");
+    expect(listaEmPortugues(["A", "B", "C"])).toBe("A, B e C");
   });
 });
