@@ -54,5 +54,22 @@ select is((select e -> 'artigo' ->> 'resumo' from jsonb_array_elements(public.cm
             where e ->> 'slug' = 'artigo-ficticio-um'), 'Resumo revisado', 'resumo é o da versão publicada atual');
 select tests.as_postgres();
 
+-- Data de publicação informada no artigo vale no lugar da data do sistema.
+select tests.authenticate_as((select id from u where k = 'admin'));
+insert into public.cms_page_versions (page_id, version_number, content)
+values ((select id from r where k = 'a1'), 3,
+        '{"blocos": [], "artigo": {"resumo": "Resumo revisado", "tema": "riscos", "publicadoEm": "2025-03-14"}}');
+update public.cms_page_versions set status = 'in_review' where page_id = (select id from r where k = 'a1') and version_number = 3;
+update public.cms_page_versions set status = 'published' where page_id = (select id from r where k = 'a1') and version_number = 3;
+select tests.as_anon();
+select is((select ((e ->> 'published_at')::timestamptz at time zone 'America/Sao_Paulo')::date
+             from jsonb_array_elements(public.cms_list_published_articles()) e
+            where e ->> 'slug' = 'artigo-ficticio-um'), '2025-03-14'::date,
+          'a data informada no artigo é a mostrada');
+select tests.as_postgres();
+update public.cms_page_versions set content = jsonb_set(content, '{artigo,publicadoEm}', '"31/12/2025"')
+ where page_id = (select id from r where k = 'a1') and status = 'draft';
+select lives_ok($$ select public.cms_list_published_articles() $$, 'data em formato inválido não quebra a lista');
+
 select * from finish();
 rollback;
