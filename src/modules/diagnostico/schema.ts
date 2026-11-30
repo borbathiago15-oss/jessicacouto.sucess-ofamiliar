@@ -46,6 +46,11 @@ const perguntaSchema = z
     texto: texto(300),
     /** Tema da pergunta na leitura (ex.: "Formalização"). */
     dimensao: texto(60).optional(),
+    /**
+     * O tema entra no índice de preparo? Sem este campo, entram só os temas em que
+     * alguma resposta chega a "estruturado".
+     */
+    indice: z.boolean().optional(),
     ajuda: texto(300).optional(),
     tipo: z.enum(["escolha", "multipla", "aberta"]),
     max: z.number().int().min(1).max(12).optional(),
@@ -190,6 +195,8 @@ export const resultadoSchema = z.object({
         nivel: z.enum(NIVEIS_LEITURA),
         porque: z.string(),
         fazer: z.string(),
+        // O tema desta leitura entra no índice de preparo (ausente em resultados antigos).
+        indice: z.boolean().optional(),
       }),
     )
     .default([]),
@@ -226,6 +233,29 @@ export function mapaDeTemas(leituras: Leitura[]): { dimensao: string; nivel: Niv
     if (!atual || PESO[l.nivel] < PESO[atual]) mapa.set(l.dimensao, l.nivel);
   }
   return [...mapa].map(([dimensao, nivel]) => ({ dimensao, nivel }));
+}
+
+const PONTOS: Record<NivelLeitura, number> = { atencao: 0, construcao: 50, estruturado: 100 };
+
+export type IndiceDePreparo = { valor: number; faixa: NivelLeitura; temas: string[] };
+
+/**
+ * Índice de preparo, de 0 a 100: média dos temas que entram no índice, cada um valendo
+ * 0 (pede atenção), 50 (em construção) ou 100 (estruturado), pelo nível mais sensível
+ * do tema. Null quando nenhum tema entra (inclusive em resultados antigos).
+ */
+export function indiceDePreparo(leituras: Leitura[]): IndiceDePreparo | null {
+  const temas = mapaDeTemas(leituras.filter((l) => l.indice === true));
+  if (temas.length === 0) return null;
+  const valor = Math.round(temas.reduce((s, t) => s + PONTOS[t.nivel], 0) / temas.length);
+  const faixa: NivelLeitura = valor < 34 ? "atencao" : valor < 67 ? "construcao" : "estruturado";
+  return { valor, faixa, temas: temas.map((t) => t.dimensao) };
+}
+
+/** Junta nomes em português: "A", "A e B", "A, B e C". */
+export function listaEmPortugues(itens: string[]): string {
+  if (itens.length <= 1) return itens[0] ?? "";
+  return `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`;
 }
 
 /** Até 3 ações para os próximos 90 dias: primeiro o que pede atenção, sem repetir. */

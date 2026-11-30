@@ -48,6 +48,10 @@ select is((select v #>> '{leituras,0,dimensao}' from r where k = 'res'), 'Tempo 
 select is((select v #>> '{leituras,0,nivel}' from r where k = 'res'), 'atencao', 'traz o nível');
 select is((select v #>> '{leituras,0,porque}' from r where k = 'res'), 'Porque curto.', 'traz por que importa');
 select is((select v #>> '{leituras,0,fazer}' from r where k = 'res'), 'Fazer curto.', 'traz o que fazer');
+select is((select v #>> '{leituras,0,indice}' from r where k = 'res'), 'false',
+          'tema sem resposta "estruturado" fica fora do índice');
+select is((select v #>> '{leituras,1,indice}' from r where k = 'res'), 'true',
+          'tema com resposta "estruturado" entra no índice');
 select is((select v #>> '{leituras,1,dimensao}' from r where k = 'res'), 'Riscos fictícios?',
           'sem tema, usa o texto da pergunta');
 select ok(not ((select v from r where k = 'res') ? 'nivel'), 'a classificação interna continua fora da resposta');
