@@ -71,3 +71,14 @@ describe("leia também", () => {
     expect(relacionados(lista, "atual", "riscos").map((x) => x.slug)).toEqual(["c", "e", "b"]);
   });
 });
+
+describe("data de publicação do artigo", () => {
+  it("aceita AAAA-MM-DD e recusa outros formatos", async () => {
+    const { artigoMetaSchema } = await import("@/modules/cms/artigos");
+    const base = { resumo: "Resumo fictício", tema: "riscos" };
+    expect(artigoMetaSchema.safeParse(base).success).toBe(true);
+    expect(artigoMetaSchema.safeParse({ ...base, publicadoEm: "2026-09-14" }).success).toBe(true);
+    expect(artigoMetaSchema.safeParse({ ...base, publicadoEm: "14/09/2026" }).success).toBe(false);
+    expect(artigoMetaSchema.safeParse({ ...base, publicadoEm: "2026-13-01" }).success).toBe(false);
+  });
+});
