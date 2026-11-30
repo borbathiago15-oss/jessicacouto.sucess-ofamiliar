@@ -54,6 +54,13 @@ export const ROTULO_ICONE_PERFIL: Record<(typeof ICONES_PERFIL)[number], string>
   socio: "Sócios e herdeiros",
 };
 
+/** Fundo das faixas de largura total: verde profundo ou bege. */
+export const TONS_FAIXA = ["escuro", "claro"] as const;
+export const ROTULO_TOM_FAIXA: Record<(typeof TONS_FAIXA)[number], string> = {
+  escuro: "Verde profundo",
+  claro: "Bege",
+};
+
 /** Caminho de mídia no bucket privado "cms". */
 export const midiaPathSchema = z
   .string()
@@ -82,6 +89,7 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
       .array(z.object({ nome: texto(60), descricao: texto(300) }))
       .min(1)
       .max(8),
+    cta: cta.optional(),
   }),
   z.object({
     tipo: z.literal("caminhos"),
@@ -140,6 +148,7 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
       .array(z.object({ valor: texto(12), rotulo: texto(160), fonte: texto(160).optional() }))
       .min(2)
       .max(4),
+    cta: cta.optional(),
   }),
   // Para quem é: um cartão por papel, com ícone.
   z.object({
@@ -165,6 +174,7 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
     titulo: texto(160),
     texto: texto(400).optional(),
     itens: z.array(z.object({ nome: texto(40), descricao: texto(240) })).length(3),
+    cta: cta.optional(),
   }),
   // Livro ou e-book em destaque: capa (imagem ou desenhada), tópicos e chamada.
   z.object({
@@ -185,6 +195,7 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
       .array(z.object({ pergunta: texto(200), resposta: texto(1200) }))
       .min(1)
       .max(12),
+    cta: cta.optional(),
   }),
   // "Quando procurar": situações em que a pessoa se reconhece, com o que fazer.
   z.object({
@@ -237,6 +248,34 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
       .max(4),
     nota: texto(400).optional(),
   }),
+  // Frase de passagem entre seções, em faixa de largura total. Também serve de fechamento.
+  z.object({
+    tipo: z.literal("frase"),
+    texto: texto(240),
+    apoio: texto(300).optional(),
+    tom: z.enum(TONS_FAIXA).optional(),
+    cta: cta.optional(),
+  }),
+  // Jornada: o que acontece antes, durante e depois (etapas em ordem, sem cartões).
+  z.object({
+    tipo: z.literal("jornada"),
+    titulo: texto(160),
+    texto: texto(400).optional(),
+    etapas: z
+      .array(z.object({ momento: texto(40), titulo: texto(80), descricao: texto(400) }))
+      .min(2)
+      .max(5),
+    cta: cta.optional(),
+  }),
+  // Filtro de público: para quem o trabalho é e para quem não é.
+  z.object({
+    tipo: z.literal("filtro"),
+    titulo: texto(160),
+    texto: texto(400).optional(),
+    paraQuem: z.array(texto(200)).min(1).max(6),
+    naoEPara: z.array(texto(200)).min(1).max(6),
+    cta: cta.optional(),
+  }),
 ]);
 
 export const conteudoSchema = z.object({ blocos: z.array(blocoSchema).max(40) });
@@ -281,6 +320,9 @@ export const ROTULO_BLOCO: Record<TipoBloco, string> = {
   checklist: "Checklist",
   contatos: "Contatos",
   apresentacao: "Apresentação (quem conduz)",
+  frase: "Frase de passagem (faixa)",
+  jornada: "Jornada (antes, durante, depois)",
+  filtro: "Para quem é e para quem não é",
 };
 
 /** Bloco novo, vazio mas válido como rascunho editável. */
@@ -365,6 +407,25 @@ export function blocoVazio(tipo: TipoBloco): Bloco {
       };
     case "checklist":
       return { tipo, titulo: "Checklist", grupos: [{ nome: "Grupo", itens: ["Item"] }] };
+    case "frase":
+      return { tipo, texto: "Nova frase de passagem." };
+    case "jornada":
+      return {
+        tipo,
+        titulo: "Como funciona",
+        etapas: [
+          { momento: "Antes", titulo: "Etapa", descricao: "Descrição" },
+          { momento: "Durante", titulo: "Etapa", descricao: "Descrição" },
+          { momento: "Depois", titulo: "Etapa", descricao: "Descrição" },
+        ],
+      };
+    case "filtro":
+      return {
+        tipo,
+        titulo: "Para quem é",
+        paraQuem: ["Situação em que o trabalho se aplica"],
+        naoEPara: ["Situação em que o trabalho não se aplica"],
+      };
     case "circulos":
       return {
         tipo,

@@ -212,6 +212,36 @@ export default function DesignSystemPage() {
         <Blocos
           blocos={[
             {
+              tipo: "frase",
+              texto: "Frase de passagem fictícia, em faixa de largura total.",
+              apoio: "Texto de apoio fictício.",
+              cta: { rotulo: "Chamada (exemplo)", href: "/diagnostico" },
+            },
+            {
+              tipo: "jornada",
+              titulo: "Jornada (exemplo)",
+              etapas: [
+                { momento: "Antes", titulo: "Etapa fictícia A", descricao: "Descrição fictícia." },
+                {
+                  momento: "Durante",
+                  titulo: "Etapa fictícia B",
+                  descricao: "Descrição fictícia.",
+                },
+                { momento: "Depois", titulo: "Etapa fictícia C", descricao: "Descrição fictícia." },
+              ],
+            },
+            {
+              tipo: "filtro",
+              titulo: "Para quem é (exemplo)",
+              paraQuem: ["Condição fictícia um", "Condição fictícia dois"],
+              naoEPara: ["Condição fictícia três", "Condição fictícia quatro"],
+            },
+            {
+              tipo: "frase",
+              tom: "claro",
+              texto: "Frase de fechamento fictícia, em faixa bege.",
+            },
+            {
               tipo: "livro",
               chamada: "Livro gratuito",
               titulo: "Livro fictício de exemplo",

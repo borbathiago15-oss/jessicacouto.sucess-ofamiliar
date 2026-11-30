@@ -11,21 +11,44 @@ function Acao({
   href,
   rotulo,
   variante,
+  sobreEscuro,
 }: {
   href: string;
   rotulo: string;
   variante?: "primario" | "secundario";
+  /** Botão dourado, para faixas em verde profundo. */
+  sobreEscuro?: boolean;
 }) {
   const externo = href.startsWith("https://");
   return (
     <BotaoLink
       href={href}
       variante={variante}
+      className={
+        sobreEscuro
+          ? "!border-champanhe !bg-champanhe !text-terra-escuro hover:!border-blush hover:!bg-blush"
+          : undefined
+      }
       {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {rotulo}
     </BotaoLink>
   );
+}
+
+/** Chamada no fim de um bloco: a mesma ação se repete ao longo da página. */
+function AcaoDoBloco({
+  cta,
+  sobreEscuro,
+}: {
+  cta?: { href: string; rotulo: string };
+  sobreEscuro?: boolean;
+}) {
+  return cta ? (
+    <div>
+      <Acao {...cta} sobreEscuro={sobreEscuro} />
+    </div>
+  ) : null;
 }
 
 const TRACO_CANAL: Record<string, ReactNode> = {
@@ -179,7 +202,13 @@ export function Blocos({ blocos, midiaBase = "/midia" }: { blocos: Bloco[]; midi
   return (
     <div className="grid gap-16">
       {blocos.map((b, i) => (
-        <BlocoUnico key={i} bloco={b} primeiro={i === 0} midiaBase={midiaBase} />
+        <BlocoUnico
+          key={i}
+          bloco={b}
+          primeiro={i === 0}
+          ultimo={i === blocos.length - 1}
+          midiaBase={midiaBase}
+        />
       ))}
     </div>
   );
@@ -188,12 +217,16 @@ export function Blocos({ blocos, midiaBase = "/midia" }: { blocos: Bloco[]; midi
 function BlocoUnico({
   bloco: b,
   primeiro,
+  ultimo,
   midiaBase,
 }: {
   bloco: Bloco;
   primeiro: boolean;
+  ultimo: boolean;
   midiaBase: string;
 }) {
+  // Faixa no fim da página encosta no rodapé do site (ver .faixa-ultima no CSS).
+  const colada = ultimo ? " faixa-ultima" : "";
   switch (b.tipo) {
     case "hero":
       return (
@@ -257,7 +290,13 @@ function BlocoUnico({
         </section>
       );
     case "movimentos":
-      return <MovimentosVivos titulo={<Titulo nivel={2}>{b.titulo}</Titulo>} itens={b.itens} />;
+      return (
+        <MovimentosVivos
+          titulo={<Titulo nivel={2}>{b.titulo}</Titulo>}
+          itens={b.itens}
+          rodape={<AcaoDoBloco cta={b.cta} />}
+        />
+      );
     case "caminhos":
       return (
         <section className="grid gap-5">
@@ -314,7 +353,7 @@ function BlocoUnico({
       return (
         <section
           aria-label={b.titulo ?? "Números"}
-          className="bg-terra-texto text-porcelana grid gap-8 rounded-[28px] px-7 py-10 sm:px-12 sm:py-14"
+          className={`faixa faixa-escura grid gap-8 py-14 sm:py-16${colada}`}
         >
           {b.titulo ? (
             <h2 className="font-display text-papel m-0 max-w-[30ch] text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-medium">
@@ -337,6 +376,7 @@ function BlocoUnico({
               </div>
             ))}
           </dl>
+          <AcaoDoBloco cta={b.cta} sobreEscuro />
         </section>
       );
     case "perfis":
@@ -383,6 +423,7 @@ function BlocoUnico({
               {b.texto ? <p className="text-mudo m-0 max-w-[58ch]">{b.texto}</p> : null}
             </div>
           }
+          rodape={<AcaoDoBloco cta={b.cta} />}
         />
       );
     case "servicos":
@@ -434,7 +475,9 @@ function BlocoUnico({
       );
     case "livro":
       return (
-        <section className="bg-blush grid items-center gap-8 rounded-[28px] px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-12">
+        <section
+          className={`faixa faixa-clara grid items-center gap-8 py-12 sm:py-14 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-12${colada}`}
+        >
           {b.capa ? (
             // eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia com políticas do Storage
             <img
@@ -475,21 +518,24 @@ function BlocoUnico({
       return (
         <section className="grid gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-10">
           <Titulo nivel={2}>{b.titulo}</Titulo>
-          <div className="border-linho grid border-t">
-            {b.itens.map((it, i) => (
-              <details key={i} className="border-linho group border-b">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-[1.05rem] font-semibold [&::-webkit-details-marker]:hidden">
-                  <span>{it.pergunta}</span>
-                  <span
-                    aria-hidden="true"
-                    className="text-terra-texto mt-0.5 text-xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="text-mudo m-0 max-w-[62ch] pb-5 text-[15.5px]">{it.resposta}</p>
-              </details>
-            ))}
+          <div className="grid gap-6">
+            <div className="border-linho grid border-t">
+              {b.itens.map((it, i) => (
+                <details key={i} className="border-linho group border-b">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-[1.05rem] font-semibold [&::-webkit-details-marker]:hidden">
+                    <span>{it.pergunta}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-terra-texto mt-0.5 text-xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="text-mudo m-0 max-w-[62ch] pb-5 text-[15.5px]">{it.resposta}</p>
+                </details>
+              ))}
+            </div>
+            <AcaoDoBloco cta={b.cta} />
           </div>
         </section>
       );
@@ -500,19 +546,28 @@ function BlocoUnico({
             <Titulo nivel={2}>{b.titulo}</Titulo>
             {b.texto ? <p className="text-mudo m-0 max-w-[62ch]">{b.texto}</p> : null}
           </div>
-          <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
+          {/* Linhas numeradas, sem cartões: a situação é o título, a resposta vem abaixo. */}
+          <ol className="border-linho m-0 grid list-none border-t p-0 md:grid-cols-2 md:gap-x-14">
             {b.itens.map((it, i) => (
               <li
                 key={i}
-                className="bg-papel border-linho grid content-start gap-2 rounded-[var(--radius-cartao)] border border-l-4 border-l-[var(--color-terra)] p-5"
+                className="border-linho grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 border-b py-5"
               >
-                <b className="font-display text-[1.2rem] leading-snug font-semibold">
-                  {it.situacao}
-                </b>
-                <span className="text-mudo text-[15px]">{it.resposta}</span>
+                <span
+                  aria-hidden="true"
+                  className="font-display text-terra-texto text-[1.75rem] leading-none font-medium"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="grid content-start gap-1.5">
+                  <b className="font-display text-[1.3rem] leading-snug font-semibold">
+                    {it.situacao}
+                  </b>
+                  <span className="text-mudo text-[15px]">{it.resposta}</span>
+                </span>
               </li>
             ))}
-          </ul>
+          </ol>
           {b.cta ? (
             <div>
               <Acao {...b.cta} />
@@ -617,6 +672,96 @@ function BlocoUnico({
             ))}
           </div>
           {b.nota ? <p className="text-mudo m-0 text-[13.5px]">{b.nota}</p> : null}
+        </section>
+      );
+    case "frase": {
+      const escuro = b.tom !== "claro";
+      return (
+        <section
+          className={`faixa ${escuro ? "faixa-escura" : "faixa-clara"} grid gap-6 py-16 sm:py-20${colada}`}
+        >
+          <span aria-hidden="true" className="bg-champanhe block h-px w-16" />
+          <h2
+            className={`font-display m-0 max-w-[26ch] text-[clamp(1.9rem,4.2vw,3.1rem)] leading-[1.1] font-medium tracking-[-0.01em] ${
+              escuro ? "text-papel" : "text-terra-texto"
+            }`}
+          >
+            {b.texto}
+          </h2>
+          {b.apoio ? (
+            <p className={`m-0 max-w-[56ch] text-lg ${escuro ? "text-blush" : "text-cacau"}`}>
+              {b.apoio}
+            </p>
+          ) : null}
+          <AcaoDoBloco cta={b.cta} sobreEscuro={escuro} />
+        </section>
+      );
+    }
+    case "jornada":
+      return (
+        <section className="grid gap-8">
+          <div className="grid gap-2">
+            <Titulo nivel={2}>{b.titulo}</Titulo>
+            {b.texto ? <p className="text-mudo m-0 max-w-[62ch]">{b.texto}</p> : null}
+          </div>
+          {/* Uma linha contínua no topo e as etapas em ordem; em telas estreitas, empilham. */}
+          <ol className="border-terra-texto m-0 grid list-none border-t-2 p-0 lg:auto-cols-fr lg:grid-flow-col">
+            {b.etapas.map((e, i) => (
+              <li
+                key={i}
+                className="border-linho grid content-start gap-2 border-b py-6 lg:border-b-0 lg:border-l lg:px-7 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
+              >
+                <span className="text-terra-texto text-[12.5px] font-semibold tracking-[0.14em] uppercase">
+                  {e.momento}
+                </span>
+                <h3 className="font-display m-0 text-[1.45rem] leading-tight font-semibold">
+                  {e.titulo}
+                </h3>
+                <p className="text-mudo m-0 text-[15px]">{e.descricao}</p>
+              </li>
+            ))}
+          </ol>
+          <AcaoDoBloco cta={b.cta} />
+        </section>
+      );
+    case "filtro":
+      return (
+        <section className="grid gap-8">
+          <div className="grid gap-2">
+            <Titulo nivel={2}>{b.titulo}</Titulo>
+            {b.texto ? <p className="text-mudo m-0 max-w-[62ch]">{b.texto}</p> : null}
+          </div>
+          <div className="border-linho grid gap-8 border-t pt-7 md:grid-cols-2 md:gap-0">
+            <div className="grid content-start gap-4 md:pr-12">
+              <h3 className="font-display text-terra-texto m-0 text-[1.35rem] font-semibold">
+                É para você se
+              </h3>
+              <ul className="m-0 grid list-none gap-3 p-0">
+                {b.paraQuem.map((t, i) => (
+                  <li key={i} className="grid grid-cols-[1.4rem_minmax(0,1fr)] gap-2">
+                    <span aria-hidden="true" className="text-terra-texto font-semibold">
+                      ✓
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-linho grid content-start gap-4 md:border-l md:pl-12">
+              <h3 className="font-display text-mudo m-0 text-[1.35rem] font-semibold">
+                Não é para você se
+              </h3>
+              <ul className="text-mudo m-0 grid list-none gap-3 p-0">
+                {b.naoEPara.map((t, i) => (
+                  <li key={i} className="grid grid-cols-[1.4rem_minmax(0,1fr)] gap-2">
+                    <span aria-hidden="true">–</span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <AcaoDoBloco cta={b.cta} />
         </section>
       );
     case "imagem":

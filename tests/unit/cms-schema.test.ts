@@ -146,3 +146,41 @@ describe("bloco de apresentação", () => {
     expect(blocoSchema.safeParse({ ...base, paragrafos: [] }).success).toBe(false);
   });
 });
+
+describe("blocos de ritmo da página (frase, jornada, filtro)", () => {
+  const etapa = { momento: "Antes", titulo: "T", descricao: "D" };
+  it("aceita frase com tom e chamada, jornada e filtro válidos", () => {
+    const r = conteudoSchema.safeParse({
+      blocos: [
+        {
+          tipo: "frase",
+          texto: "Frase fictícia.",
+          tom: "claro",
+          cta: { rotulo: "Ir", href: "/x" },
+        },
+        { tipo: "jornada", titulo: "J", etapas: [etapa, etapa, etapa] },
+        { tipo: "filtro", titulo: "F", paraQuem: ["A"], naoEPara: ["B"] },
+      ],
+    });
+    expect(r.success).toBe(true);
+  });
+  it("recusa tom desconhecido, jornada com uma etapa e filtro sem um dos lados", () => {
+    expect(blocoSchema.safeParse({ tipo: "frase", texto: "F", tom: "rosa" }).success).toBe(false);
+    expect(blocoSchema.safeParse({ tipo: "jornada", titulo: "J", etapas: [etapa] }).success).toBe(
+      false,
+    );
+    expect(
+      blocoSchema.safeParse({ tipo: "filtro", titulo: "F", paraQuem: ["A"], naoEPara: [] }).success,
+    ).toBe(false);
+  });
+  it("a chamada no fim do bloco é opcional e só aceita link seguro", () => {
+    const faq = { tipo: "faq", titulo: "P", itens: [{ pergunta: "P?", resposta: "R." }] };
+    expect(blocoSchema.safeParse(faq).success).toBe(true);
+    expect(
+      blocoSchema.safeParse({ ...faq, cta: { rotulo: "Ir", href: "/diagnostico" } }).success,
+    ).toBe(true);
+    expect(
+      blocoSchema.safeParse({ ...faq, cta: { rotulo: "Ir", href: "javascript:alert(1)" } }).success,
+    ).toBe(false);
+  });
+});
