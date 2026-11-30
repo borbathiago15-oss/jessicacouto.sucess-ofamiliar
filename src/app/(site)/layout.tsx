@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BannerCookies } from "@/components/site/banner-cookies";
 import { BarraAcao } from "@/components/site/barra-acao";
 import { Cabecalho } from "@/components/site/cabecalho";
+import { Medicao } from "@/components/site/medicao";
 import { Monograma } from "@/components/ui";
 import { buscarPaginaPublicada } from "@/modules/cms/queries";
 import { PAGINAS_SITE, whatsappDaPagina } from "@/modules/cms/schema";
@@ -70,6 +71,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </footer>
       <BarraAcao whatsapp={whatsapp} />
       <BannerCookies />
+      <Medicao />
     </div>
   );
 }

@@ -55,10 +55,12 @@ export const ROTULO_ICONE_PERFIL: Record<(typeof ICONES_PERFIL)[number], string>
 };
 
 /** Formatos da abertura (hero). */
-export const FORMATOS_HERO = ["retrato", "simples"] as const;
+export const FORMATOS_HERO = ["retrato", "invertido", "panorama", "simples"] as const;
 export const ROTULO_FORMATO_HERO: Record<(typeof FORMATOS_HERO)[number], string> = {
-  retrato: "Com retrato em arco",
-  simples: "Só texto (páginas internas)",
+  retrato: "Foto à direita",
+  invertido: "Foto à esquerda",
+  panorama: "Foto larga abaixo do texto",
+  simples: "Só texto",
 };
 
 /** Fundo das faixas de largura total: verde profundo ou bege. */
@@ -83,7 +85,7 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
     ctaPrimario: cta.optional(),
     ctaSecundario: cta.optional(),
     imagem: imagem.optional(),
-    // "simples": abertura só com texto (páginas internas); padrão: retrato em arco.
+    // Onde a foto entra; sem foto (ou "simples"), a abertura é só texto. Padrão: foto à direita.
     formato: z.enum(FORMATOS_HERO).optional(),
   }),
   z.object({
