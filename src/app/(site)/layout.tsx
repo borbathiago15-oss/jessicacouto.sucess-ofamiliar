@@ -2,11 +2,16 @@ import Link from "next/link";
 import { Newsletter } from "@/components/site/newsletter";
 import type { ReactNode } from "react";
 import { BannerCookies } from "@/components/site/banner-cookies";
+import { BarraAcao } from "@/components/site/barra-acao";
 import { Cabecalho } from "@/components/site/cabecalho";
 import { Monograma } from "@/components/ui";
-import { PAGINAS_SITE } from "@/modules/cms/schema";
+import { buscarPaginaPublicada } from "@/modules/cms/queries";
+import { PAGINAS_SITE, whatsappDaPagina } from "@/modules/cms/schema";
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  // O WhatsApp da barra do celular é o mesmo publicado em "Vamos conversar".
+  const contato = await buscarPaginaPublicada("contato");
+  const whatsapp = contato ? whatsappDaPagina(contato.conteudo) : undefined;
   // Artigos entram no menu antes de "Vamos conversar".
   const paginas = PAGINAS_SITE.filter((p) => p.menu).map((p) => ({
     chave: p.slug,
@@ -63,6 +68,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+      <BarraAcao whatsapp={whatsapp} />
       <BannerCookies />
     </div>
   );

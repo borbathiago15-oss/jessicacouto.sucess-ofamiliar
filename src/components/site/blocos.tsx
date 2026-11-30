@@ -1,3 +1,4 @@
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MovimentosVivos, NumeroVivo, TresCirculosVivos } from "./animados";
@@ -6,6 +7,57 @@ import type { Bloco } from "@/modules/cms/schema";
 
 /** URL pública de uma mídia do CMS (servida pela rota /midia, que respeita as políticas). */
 export const urlMidia = (path: string, base = "/midia") => `${base}/${path}`;
+
+/**
+ * Imagem do CMS. No site público passa pelo otimizador (WebP, largura conforme a tela),
+ * porque os originais enviados podem ter vários megabytes. Na prévia do editor a mídia
+ * é privada (exige sessão), então vai direto, sem otimizador.
+ */
+export function ImagemCms({
+  path,
+  alt,
+  base = "/midia",
+  className,
+  sizes,
+  prioridade = false,
+}: {
+  path: string;
+  alt: string;
+  base?: string;
+  className?: string;
+  /** Largura que a imagem ocupa na tela (atributo sizes), para escolher o arquivo certo. */
+  sizes: string;
+  /** Imagem da primeira dobra: carrega cedo. As demais só quando se aproximam da tela. */
+  prioridade?: boolean;
+}) {
+  const src = urlMidia(path, base);
+  if (base !== "/midia") {
+    // eslint-disable-next-line @next/next/no-img-element -- prévia de mídia privada
+    return <img src={src} alt={alt} className={className} />;
+  }
+  // Largura e altura só servem para gerar o srcset; a proporção real vem do CSS.
+  const { props } = getImageProps({
+    src,
+    alt,
+    width: 1200,
+    height: 1600,
+    sizes,
+    priority: prioridade,
+  });
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- srcset gerado por getImageProps
+    <img
+      src={props.src}
+      srcSet={props.srcSet}
+      sizes={props.sizes}
+      alt={alt}
+      loading={props.loading}
+      fetchPriority={props.fetchPriority}
+      decoding="async"
+      className={className}
+    />
+  );
+}
 
 function Acao({
   href,
@@ -229,6 +281,29 @@ function BlocoUnico({
   const colada = ultimo ? " faixa-ultima" : "";
   switch (b.tipo) {
     case "hero":
+      if (b.formato === "simples")
+        return (
+          // Abertura sem retrato, para páginas internas: só o texto, com uma linha de fecho.
+          <section className="border-linho grid gap-5 border-b pb-12">
+            {b.chamada ? <Chamada>{b.chamada}</Chamada> : null}
+            {primeiro ? (
+              <h1 className="font-display m-0 max-w-[22ch] text-[clamp(2.25rem,5vw,4rem)] leading-[1.02] font-medium tracking-[-0.02em]">
+                {b.titulo}
+              </h1>
+            ) : (
+              <h2 className="font-display m-0 max-w-[24ch] text-[clamp(2rem,4.2vw,3.2rem)] leading-[1.04] font-medium tracking-[-0.02em]">
+                {b.titulo}
+              </h2>
+            )}
+            {b.texto ? <p className="text-mudo m-0 max-w-[58ch] text-lg">{b.texto}</p> : null}
+            {b.ctaPrimario || b.ctaSecundario ? (
+              <div className="flex flex-wrap gap-3">
+                {b.ctaPrimario ? <Acao {...b.ctaPrimario} /> : null}
+                {b.ctaSecundario ? <Acao {...b.ctaSecundario} variante="secundario" /> : null}
+              </div>
+            ) : null}
+          </section>
+        );
       return (
         <section className="relative grid items-center gap-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]">
           <div className="grid gap-5">
@@ -258,10 +333,12 @@ function BlocoUnico({
           </div>
           {b.imagem ? (
             <figure className="bg-blush relative m-0 aspect-[3/4] w-full max-w-[min(100%,calc((100dvh-12rem)*0.75))] justify-self-center overflow-hidden rounded-[999px_999px_18px_18px]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia com políticas do Storage */}
-              <img
-                src={urlMidia(b.imagem.path, midiaBase)}
+              <ImagemCms
+                path={b.imagem.path}
                 alt={b.imagem.alt}
+                base={midiaBase}
+                sizes="(min-width: 768px) 460px, 100vw"
+                prioridade={primeiro}
                 className="block size-full object-cover object-[50%_30%]"
               />
             </figure>
@@ -479,10 +556,11 @@ function BlocoUnico({
           className={`faixa faixa-clara grid items-center gap-8 py-12 sm:py-14 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-12${colada}`}
         >
           {b.capa ? (
-            // eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia com políticas do Storage
-            <img
-              src={urlMidia(b.capa.path, midiaBase)}
+            <ImagemCms
+              path={b.capa.path}
               alt={b.capa.alt}
+              base={midiaBase}
+              sizes="240px"
               className="mx-auto w-full max-w-[15rem] rounded-md shadow-[0_18px_40px_-18px_rgba(10,42,32,0.6)]"
             />
           ) : (
@@ -585,10 +663,11 @@ function BlocoUnico({
                 aria-hidden="true"
                 className="border-champanhe absolute -right-3 -bottom-3 size-full rounded-[18px] border"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia com políticas do Storage */}
-              <img
-                src={urlMidia(b.imagem.path, midiaBase)}
+              <ImagemCms
+                path={b.imagem.path}
                 alt={b.imagem.alt}
+                base={midiaBase}
+                sizes="(min-width: 768px) 416px, 100vw"
                 className="bg-blush relative block aspect-[4/5] w-full rounded-[18px] object-cover object-[50%_25%]"
               />
             </figure>
@@ -767,10 +846,11 @@ function BlocoUnico({
     case "imagem":
       return (
         <figure className="m-0 grid gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- mídia servida pela rota /midia com políticas do Storage */}
-          <img
-            src={urlMidia(b.path, midiaBase)}
+          <ImagemCms
+            path={b.path}
             alt={b.alt}
+            base={midiaBase}
+            sizes="(min-width: 1240px) 1208px, 100vw"
             className="max-h-[70vh] w-full rounded-[var(--radius-cartao)] object-cover"
           />
           {b.legenda ? <figcaption className="text-mudo text-sm">{b.legenda}</figcaption> : null}

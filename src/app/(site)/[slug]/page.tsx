@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Blocos, ConteudoEmPreparacao } from "@/components/site/blocos";
 import { buscarPaginaPublicada } from "@/modules/cms/queries";
-import { PAGINAS_SITE, paginaPorSlug } from "@/modules/cms/schema";
+import { descricaoDaPagina, PAGINAS_SITE, paginaPorSlug } from "@/modules/cms/schema";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -18,7 +18,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: paginaPorSlug(slug)?.nome ?? "Página" };
+  const definicao = paginaPorSlug(slug);
+  if (!definicao) return { title: "Página" };
+  const pagina = await buscarPaginaPublicada(slug);
+  return {
+    title: definicao.nome,
+    description: pagina ? descricaoDaPagina(pagina.conteudo) : undefined,
+  };
 }
 
 export default async function PaginaSite({ params }: Props) {

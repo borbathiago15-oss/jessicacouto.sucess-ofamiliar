@@ -218,6 +218,13 @@ export default function DesignSystemPage() {
               cta: { rotulo: "Chamada (exemplo)", href: "/diagnostico" },
             },
             {
+              tipo: "hero",
+              formato: "simples",
+              chamada: "Abertura só com texto",
+              titulo: "Título fictício de página interna",
+              texto: "Texto de apoio fictício da abertura sem retrato.",
+            },
+            {
               tipo: "jornada",
               titulo: "Jornada (exemplo)",
               etapas: [
