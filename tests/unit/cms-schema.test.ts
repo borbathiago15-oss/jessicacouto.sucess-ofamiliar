@@ -6,6 +6,7 @@ import {
   blocoVazio,
   conteudoSchema,
   descricaoDaPagina,
+  idDoYoutube,
   linkSchema,
   midiaPathSchema,
   ROTULO_BLOCO,
@@ -223,5 +224,38 @@ describe("descrição e WhatsApp tirados do conteúdo", () => {
     expect(blocoSchema.safeParse({ tipo: "hero", titulo: "T", formato: "video" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("bloco de vídeo", () => {
+  it("lê o identificador dos formatos de link do YouTube", () => {
+    for (const url of [
+      "https://youtu.be/abcDEF12345",
+      "https://www.youtube.com/watch?v=abcDEF12345",
+      "https://www.youtube.com/watch?feature=share&v=abcDEF12345",
+      "https://youtube.com/shorts/abcDEF12345?si=xyz",
+      "https://www.youtube.com/embed/abcDEF12345",
+    ])
+      expect(idDoYoutube(url)).toBe("abcDEF12345");
+  });
+  it("recusa outros sites, http e identificador malformado", () => {
+    for (const url of [
+      "https://exemplo.test/watch?v=abcDEF12345",
+      "http://youtu.be/abcDEF12345",
+      "https://youtu.be/curto",
+      "javascript:alert(1)",
+      "https://youtube.com.exemplo.test/watch?v=abcDEF12345",
+    ])
+      expect(idDoYoutube(url)).toBeNull();
+  });
+  it("sem link é válido (espaço reservado); com link inválido, não", () => {
+    expect(blocoSchema.safeParse({ tipo: "video", titulo: "T" }).success).toBe(true);
+    expect(
+      blocoSchema.safeParse({ tipo: "video", titulo: "T", url: "https://youtu.be/abcDEF12345" })
+        .success,
+    ).toBe(true);
+    expect(
+      blocoSchema.safeParse({ tipo: "video", titulo: "T", url: "https://exemplo.test/v" }).success,
+    ).toBe(false);
   });
 });

@@ -2,8 +2,9 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MovimentosVivos, NumeroVivo, TresCirculosVivos } from "./animados";
+import { PlayerVideo } from "./video";
 import { BotaoLink, Cartao, Chamada, FioContinuidade, Monograma, Titulo } from "@/components/ui";
-import type { Bloco } from "@/modules/cms/schema";
+import { idDoYoutube, type Bloco } from "@/modules/cms/schema";
 
 /** URL pública de uma mídia do CMS (servida pela rota /midia, que respeita as políticas). */
 export const urlMidia = (path: string, base = "/midia") => `${base}/${path}`;
@@ -846,6 +847,51 @@ function BlocoUnico({
           <AcaoDoBloco cta={b.cta} />
         </section>
       );
+    case "video": {
+      const id = b.url ? idDoYoutube(b.url) : null;
+      const capa = b.capa ? (
+        <ImagemCms
+          path={b.capa.path}
+          alt=""
+          base={midiaBase}
+          sizes="(min-width: 768px) 720px, 100vw"
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : null;
+      return (
+        <section className="grid items-center gap-[clamp(20px,4vw,56px)] md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div className="grid content-center gap-3">
+            {b.chamada ? <Chamada>{b.chamada}</Chamada> : null}
+            <Titulo nivel={2}>{b.titulo}</Titulo>
+            {b.texto ? <p className="text-mudo m-0 max-w-[46ch]">{b.texto}</p> : null}
+          </div>
+          {id ? (
+            <PlayerVideo id={id} titulo={b.titulo} capa={capa} duracao={b.duracao} />
+          ) : (
+            // Espaço reservado: o vídeo ainda não foi publicado.
+            <div className="bg-terra-texto text-porcelana relative grid aspect-video w-full place-items-center overflow-hidden rounded-[14px]">
+              {capa}
+              {capa ? (
+                <span className="bg-terra-texto/55 absolute inset-0" aria-hidden="true" />
+              ) : null}
+              <span className="relative grid justify-items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="border-champanhe text-champanhe grid size-[64px] place-items-center rounded-full border"
+                >
+                  <svg viewBox="0 0 24 24" className="ml-1 size-6" fill="currentColor">
+                    <path d="M8 5.5v13l11-6.5z" />
+                  </svg>
+                </span>
+                <span className="text-blush text-[14px] font-semibold tracking-[0.12em] uppercase">
+                  Vídeo em breve
+                </span>
+              </span>
+            </div>
+          )}
+        </section>
+      );
+    }
     case "imagem":
       return (
         <figure className="m-0 grid gap-2">

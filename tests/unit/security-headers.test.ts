@@ -11,6 +11,7 @@ describe("buildSecurityHeaders", () => {
     const csp = get(h, "Content-Security-Policy") ?? "";
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-src https://www.youtube-nocookie.com");
     expect(csp).not.toContain("unsafe-eval");
   });
 

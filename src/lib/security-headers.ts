@@ -25,6 +25,8 @@ export function buildSecurityHeaders(options: {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src ${connectSrc.join(" ")}`,
+    // Vídeos do site: o player do YouTube sem cookies, e só depois do clique em "assistir".
+    "frame-src https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
