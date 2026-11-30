@@ -262,7 +262,7 @@ export function NumeroVivo({ valor }: { valor: string }) {
           className="bg-porcelana/15 block h-1 w-full max-w-[14rem] rounded-full"
         >
           <span
-            className="bg-champanhe block h-full rounded-full"
+            className="bg-acao block h-full rounded-full"
             style={{
               width: visivel ? `${alvo}%` : "0%",
               transition: "width 1.4s cubic-bezier(.22,.8,.3,1)",

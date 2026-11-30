@@ -64,24 +64,16 @@ function Acao({
   href,
   rotulo,
   variante,
-  sobreEscuro,
 }: {
   href: string;
   rotulo: string;
   variante?: "primario" | "secundario";
-  /** Botão dourado, para faixas em verde profundo. */
-  sobreEscuro?: boolean;
 }) {
   const externo = href.startsWith("https://");
   return (
     <BotaoLink
       href={href}
       variante={variante}
-      className={
-        sobreEscuro
-          ? "!border-champanhe !bg-champanhe !text-terra-escuro hover:!border-blush hover:!bg-blush"
-          : undefined
-      }
       {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {rotulo}
@@ -90,16 +82,10 @@ function Acao({
 }
 
 /** Chamada no fim de um bloco: a mesma ação se repete ao longo da página. */
-function AcaoDoBloco({
-  cta,
-  sobreEscuro,
-}: {
-  cta?: { href: string; rotulo: string };
-  sobreEscuro?: boolean;
-}) {
+function AcaoDoBloco({ cta }: { cta?: { href: string; rotulo: string } }) {
   return cta ? (
     <div>
-      <Acao {...cta} sobreEscuro={sobreEscuro} />
+      <Acao {...cta} />
     </div>
   ) : null;
 }
@@ -283,20 +269,37 @@ function BlocoUnico({
   switch (b.tipo) {
     case "hero": {
       const formato = b.imagem ? (b.formato ?? "retrato") : "simples";
+      const escuro = b.fundo === "escuro";
+      // Em fundo escuro a abertura vira faixa de largura total, encostada no cabeçalho.
+      const faixa = escuro ? " faixa faixa-escura faixa-topo py-12 sm:py-14" : "";
       const titulo = primeiro ? (
-        <h1 className="font-display m-0 max-w-[22ch] text-[clamp(2.25rem,min(5.4vw,7.2dvh),4.5rem)] leading-none font-medium tracking-[-0.02em]">
+        <h1
+          className={`font-display m-0 max-w-[22ch] text-[clamp(2.25rem,min(5.4vw,7.2dvh),4.5rem)] leading-none font-medium tracking-[-0.02em] ${escuro ? "text-papel" : ""}`}
+        >
           {b.titulo}
         </h1>
       ) : (
-        <h2 className="font-display m-0 max-w-[24ch] text-[clamp(2rem,min(4.6vw,6.4dvh),3.4rem)] leading-none font-medium tracking-[-0.02em]">
+        <h2
+          className={`font-display m-0 max-w-[24ch] text-[clamp(2rem,min(4.6vw,6.4dvh),3.4rem)] leading-none font-medium tracking-[-0.02em] ${escuro ? "text-papel" : ""}`}
+        >
           {b.titulo}
         </h2>
       );
       const texto = (
         <div className="grid content-center gap-5">
-          {b.chamada ? <Chamada>{b.chamada}</Chamada> : null}
+          {b.chamada ? (
+            escuro ? (
+              <p className="text-champanhe m-0 text-[13.5px] font-semibold">{b.chamada}</p>
+            ) : (
+              <Chamada>{b.chamada}</Chamada>
+            )
+          ) : null}
           {titulo}
-          {b.texto ? <p className="text-mudo m-0 max-w-[52ch] text-lg">{b.texto}</p> : null}
+          {b.texto ? (
+            <p className={`m-0 max-w-[52ch] text-lg ${escuro ? "text-blush" : "text-mudo"}`}>
+              {b.texto}
+            </p>
+          ) : null}
           {b.ctaPrimario || b.ctaSecundario ? (
             <div className="flex flex-wrap gap-3">
               {b.ctaPrimario ? <Acao {...b.ctaPrimario} /> : null}
@@ -305,7 +308,11 @@ function BlocoUnico({
           ) : null}
           {primeiro && formato !== "simples" ? (
             <div className="grid max-w-[22rem] gap-1 pt-2">
-              <span className="font-display text-terra-texto text-2xl italic">Jéssica Couto</span>
+              <span
+                className={`font-display text-2xl italic ${escuro ? "text-champanhe" : "text-terra-texto"}`}
+              >
+                Jéssica Couto
+              </span>
               <FioContinuidade />
             </div>
           ) : null}
@@ -313,11 +320,17 @@ function BlocoUnico({
       );
       // Só texto: páginas internas, ou qualquer abertura sem foto publicada.
       if (formato === "simples" || !b.imagem)
-        return <section className="border-linho grid gap-5 border-b pb-12">{texto}</section>;
+        return (
+          <section
+            className={escuro ? `grid gap-5${faixa}` : "border-linho grid gap-5 border-b pb-12"}
+          >
+            {texto}
+          </section>
+        );
       // Foto larga abaixo do texto.
       if (formato === "panorama")
         return (
-          <section className="grid gap-8">
+          <section className={`grid gap-8${faixa}`}>
             {texto}
             <figure className="bg-blush m-0 aspect-[4/3] w-full overflow-hidden rounded-[14px] sm:aspect-[16/7]">
               <ImagemCms
@@ -335,7 +348,7 @@ function BlocoUnico({
       const invertido = formato === "invertido";
       return (
         <section
-          className={`relative grid items-center gap-[clamp(24px,5vw,64px)] ${
+          className={`relative grid items-center gap-[clamp(24px,5vw,64px)]${faixa} ${
             invertido
               ? "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)]"
               : "md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]"
@@ -448,7 +461,7 @@ function BlocoUnico({
                 className="lg:[&:not(:first-child)]:border-porcelana/15 grid content-start gap-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-10"
               >
                 <dt className="text-blush order-2 text-[15px] leading-snug">{it.rotulo}</dt>
-                <dd className="font-display text-champanhe order-1 m-0 text-[clamp(2.8rem,5.5vw,4.2rem)] leading-none font-semibold">
+                <dd className="font-display text-acao order-1 m-0 text-[clamp(2.8rem,5.5vw,4.2rem)] leading-none font-semibold">
                   <NumeroVivo valor={it.valor} />
                 </dd>
                 {it.fonte ? (
@@ -457,7 +470,7 @@ function BlocoUnico({
               </div>
             ))}
           </dl>
-          <AcaoDoBloco cta={b.cta} sobreEscuro />
+          <AcaoDoBloco cta={b.cta} />
         </section>
       );
     case "perfis":
@@ -776,7 +789,7 @@ function BlocoUnico({
               {b.apoio}
             </p>
           ) : null}
-          <AcaoDoBloco cta={b.cta} sobreEscuro={escuro} />
+          <AcaoDoBloco cta={b.cta} />
         </section>
       );
     }

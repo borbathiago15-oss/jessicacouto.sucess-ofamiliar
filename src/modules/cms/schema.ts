@@ -75,6 +75,13 @@ export const ROTULO_FORMATO_HERO: Record<(typeof FORMATOS_HERO)[number], string>
   simples: "Só texto",
 };
 
+/** Fundo da abertura. */
+export const FUNDOS_HERO = ["claro", "escuro"] as const;
+export const ROTULO_FUNDO_HERO: Record<(typeof FUNDOS_HERO)[number], string> = {
+  claro: "Claro (padrão)",
+  escuro: "Verde profundo, de ponta a ponta",
+};
+
 /** Fundo das faixas de largura total: verde profundo ou bege. */
 export const TONS_FAIXA = ["escuro", "claro"] as const;
 export const ROTULO_TOM_FAIXA: Record<(typeof TONS_FAIXA)[number], string> = {
@@ -99,6 +106,8 @@ export const blocoSchema = z.discriminatedUnion("tipo", [
     imagem: imagem.optional(),
     // Onde a foto entra; sem foto (ou "simples"), a abertura é só texto. Padrão: foto à direita.
     formato: z.enum(FORMATOS_HERO).optional(),
+    // "escuro": a abertura vira faixa em verde profundo, de ponta a ponta.
+    fundo: z.enum(FUNDOS_HERO).optional(),
   }),
   z.object({
     tipo: z.literal("texto"),

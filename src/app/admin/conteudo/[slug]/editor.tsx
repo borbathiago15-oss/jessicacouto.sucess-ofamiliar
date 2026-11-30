@@ -7,10 +7,12 @@ import { Botao, Cartao, Selo, campoClasses } from "@/components/ui";
 import {
   CANAIS_CONTATO,
   FORMATOS_HERO,
+  FUNDOS_HERO,
   ICONES_PERFIL,
   ROTULO_BLOCO,
   ROTULO_CANAL,
   ROTULO_FORMATO_HERO,
+  ROTULO_FUNDO_HERO,
   ROTULO_ICONE_PERFIL,
   ROTULO_TOM_FAIXA,
   TONS_FAIXA,
@@ -552,6 +554,23 @@ function CamposBloco({
               {FORMATOS_HERO.map((f) => (
                 <option key={f} value={f}>
                   {ROTULO_FORMATO_HERO[f]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor={`${id}-fundo`} className={rotuloCampo}>
+            Fundo da abertura
+            <select
+              id={`${id}-fundo`}
+              className={campoClasses}
+              value={b.fundo ?? "claro"}
+              onChange={(e) =>
+                onChange({ ...b, fundo: e.target.value as (typeof FUNDOS_HERO)[number] })
+              }
+            >
+              {FUNDOS_HERO.map((f) => (
+                <option key={f} value={f}>
+                  {ROTULO_FUNDO_HERO[f]}
                 </option>
               ))}
             </select>
