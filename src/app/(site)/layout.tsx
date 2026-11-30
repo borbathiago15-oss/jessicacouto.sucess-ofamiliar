@@ -30,7 +30,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Cabecalho menu={menu} />
       <main
         id="conteudo"
-        className="mx-auto w-full max-w-[1240px] flex-1 px-[max(16px,env(safe-area-inset-left,0px))] pt-10 pb-28 print:max-w-none print:p-0"
+        className="site-principal mx-auto w-full max-w-[1240px] flex-1 px-[max(16px,env(safe-area-inset-left,0px))] pt-10 pb-28 print:max-w-none print:p-0"
       >
         {children}
       </main>

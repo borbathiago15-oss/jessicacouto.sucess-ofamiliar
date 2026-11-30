@@ -55,10 +55,13 @@ export function TresCirculosVivos({
   titulo,
   itens,
   cabecalho,
+  rodape,
 }: {
   titulo: string;
   itens: { nome: string; descricao: string }[];
   cabecalho: ReactNode;
+  /** Chamada opcional abaixo da lista. */
+  rodape?: ReactNode;
 }) {
   const { ref, visivel } = useVisivel<HTMLDivElement>();
   const [ativo, setAtivo] = useState<number | null>(null);
@@ -141,6 +144,7 @@ export function TresCirculosVivos({
             </li>
           ))}
         </ul>
+        {rodape}
       </div>
     </section>
   );
@@ -150,9 +154,12 @@ export function TresCirculosVivos({
 export function MovimentosVivos({
   titulo,
   itens,
+  rodape,
 }: {
   titulo: ReactNode;
   itens: { nome: string; descricao: string }[];
+  /** Chamada opcional abaixo dos movimentos. */
+  rodape?: ReactNode;
 }) {
   const { ref, visivel } = useVisivel<HTMLOListElement>();
   return (
@@ -201,6 +208,7 @@ export function MovimentosVivos({
           </li>
         ))}
       </ol>
+      {rodape}
     </section>
   );
 }

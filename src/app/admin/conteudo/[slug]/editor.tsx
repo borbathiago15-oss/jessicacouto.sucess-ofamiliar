@@ -10,6 +10,8 @@ import {
   ROTULO_BLOCO,
   ROTULO_CANAL,
   ROTULO_ICONE_PERFIL,
+  ROTULO_TOM_FAIXA,
+  TONS_FAIXA,
   blocoVazio,
   type Bloco,
   type Conteudo,
@@ -393,7 +395,8 @@ export function Editor({
         className="border-linho bg-porcelana grid gap-3 rounded-[var(--radius-cartao)] border p-5"
       >
         <span className="text-mudo text-[13px] font-semibold">Prévia (não publicada)</span>
-        <div className="bg-papel grid gap-6 rounded-2xl p-5">
+        {/* overflow-hidden: as faixas de largura total ficam contidas na prévia. */}
+        <div className="bg-papel grid gap-6 overflow-hidden rounded-2xl p-5">
           {meta ? (
             <div className="grid gap-3">
               <span className="text-terra-texto text-[12.5px] font-semibold">
@@ -413,6 +416,85 @@ export function Editor({
           <Blocos blocos={blocos} midiaBase="/admin/midia" />
         </div>
       </section>
+    </div>
+  );
+}
+
+type Cta = { rotulo: string; href: string };
+
+/** Botão opcional no fim do bloco: apagar o texto remove o botão. */
+function CamposCta({
+  id,
+  cta,
+  onChange,
+}: {
+  id: string;
+  cta: Cta | undefined;
+  onChange: (cta: Cta | undefined) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <Texto
+        id={`${id}-ctar`}
+        rotulo="Botão: texto (opcional)"
+        valor={cta?.rotulo ?? ""}
+        onChange={(v) => onChange(v ? { rotulo: v, href: cta?.href ?? "/diagnostico" } : undefined)}
+      />
+      <Texto
+        id={`${id}-ctah`}
+        rotulo="Botão: link"
+        valor={cta?.href ?? ""}
+        onChange={(v) => onChange({ rotulo: cta?.rotulo ?? "Fazer o diagnóstico", href: v })}
+      />
+    </div>
+  );
+}
+
+/** Lista de frases curtas (uma por campo), com adicionar e remover. */
+function CamposLista({
+  id,
+  rotulo,
+  itens,
+  max,
+  onChange,
+}: {
+  id: string;
+  rotulo: string;
+  itens: string[];
+  max: number;
+  onChange: (itens: string[]) => void;
+}) {
+  return (
+    <div className="grid content-start gap-2">
+      {itens.map((t, k) => (
+        <Texto
+          key={k}
+          id={`${id}-${k}`}
+          rotulo={`${rotulo} ${k + 1}`}
+          valor={t}
+          onChange={(v) => onChange(itens.map((x, j) => (j === k ? v : x)))}
+        />
+      ))}
+      <div className="flex gap-2">
+        <Botao
+          type="button"
+          tamanho="pequeno"
+          variante="secundario"
+          onClick={() => onChange([...itens, "Novo item"])}
+          disabled={itens.length >= max}
+        >
+          Adicionar
+        </Botao>
+        <Botao
+          type="button"
+          tamanho="pequeno"
+          variante="secundario"
+          onClick={() => onChange(itens.slice(0, -1))}
+          disabled={itens.length <= 1}
+        >
+          Remover último
+        </Botao>
+      </div>
     </div>
   );
 }
@@ -620,6 +702,7 @@ function CamposBloco({
               Remover último
             </Botao>
           </div>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
         </div>
       );
     case "caminhos":
@@ -953,6 +1036,7 @@ function CamposBloco({
               Remover último
             </Botao>
           </div>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
         </div>
       );
     case "perfis":
@@ -1082,6 +1166,7 @@ function CamposBloco({
               </div>
             );
           })}
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
         </div>
       );
     case "livro":
@@ -1219,6 +1304,7 @@ function CamposBloco({
               Remover última
             </Botao>
           </div>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
         </div>
       );
     case "situacoes":
@@ -1509,6 +1595,154 @@ function CamposBloco({
               Remover último
             </Botao>
           </div>
+        </div>
+      );
+    case "frase":
+      return (
+        <div className="grid gap-3">
+          <Texto
+            id={`${id}-texto`}
+            rotulo="Frase"
+            longo
+            valor={b.texto}
+            onChange={(v) => onChange({ ...b, texto: v })}
+          />
+          <Texto
+            id={`${id}-apoio`}
+            rotulo="Texto de apoio (opcional)"
+            valor={b.apoio ?? ""}
+            onChange={(v) => onChange({ ...b, apoio: opcional(v) })}
+          />
+          <label htmlFor={`${id}-tom`} className={rotuloCampo}>
+            Fundo da faixa
+            <select
+              id={`${id}-tom`}
+              className={campoClasses}
+              value={b.tom ?? "escuro"}
+              onChange={(e) =>
+                onChange({ ...b, tom: e.target.value as (typeof TONS_FAIXA)[number] })
+              }
+            >
+              {TONS_FAIXA.map((t) => (
+                <option key={t} value={t}>
+                  {ROTULO_TOM_FAIXA[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
+        </div>
+      );
+    case "jornada":
+      return (
+        <div className="grid gap-3">
+          <Texto
+            id={`${id}-titulo`}
+            rotulo="Título"
+            valor={b.titulo}
+            onChange={(v) => onChange({ ...b, titulo: v })}
+          />
+          <Texto
+            id={`${id}-texto`}
+            rotulo="Texto (opcional)"
+            valor={b.texto ?? ""}
+            onChange={(v) => onChange({ ...b, texto: opcional(v) })}
+          />
+          {b.etapas.map((et, k) => {
+            const muda = (campo: Partial<typeof et>) =>
+              onChange({
+                ...b,
+                etapas: b.etapas.map((x, j) => (j === k ? { ...x, ...campo } : x)),
+              });
+            return (
+              <div key={k} className="border-linho grid gap-2 rounded-xl border p-3">
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,.6fr)_minmax(0,1.4fr)]">
+                  <Texto
+                    id={`${id}-m${k}`}
+                    rotulo={`Etapa ${k + 1}: momento`}
+                    valor={et.momento}
+                    onChange={(v) => muda({ momento: v })}
+                  />
+                  <Texto
+                    id={`${id}-t${k}`}
+                    rotulo="Título"
+                    valor={et.titulo}
+                    onChange={(v) => muda({ titulo: v })}
+                  />
+                </div>
+                <Texto
+                  id={`${id}-d${k}`}
+                  rotulo="Descrição"
+                  longo
+                  valor={et.descricao}
+                  onChange={(v) => muda({ descricao: v })}
+                />
+              </div>
+            );
+          })}
+          <div className="flex gap-2">
+            <Botao
+              type="button"
+              tamanho="pequeno"
+              variante="secundario"
+              onClick={() =>
+                onChange({
+                  ...b,
+                  etapas: [
+                    ...b.etapas,
+                    { momento: "Momento", titulo: "Etapa", descricao: "Descrição" },
+                  ],
+                })
+              }
+              disabled={b.etapas.length >= 5}
+            >
+              Adicionar etapa
+            </Botao>
+            <Botao
+              type="button"
+              tamanho="pequeno"
+              variante="secundario"
+              onClick={() => onChange({ ...b, etapas: b.etapas.slice(0, -1) })}
+              disabled={b.etapas.length <= 2}
+            >
+              Remover última
+            </Botao>
+          </div>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
+        </div>
+      );
+    case "filtro":
+      return (
+        <div className="grid gap-3">
+          <Texto
+            id={`${id}-titulo`}
+            rotulo="Título"
+            valor={b.titulo}
+            onChange={(v) => onChange({ ...b, titulo: v })}
+          />
+          <Texto
+            id={`${id}-texto`}
+            rotulo="Texto (opcional)"
+            valor={b.texto ?? ""}
+            onChange={(v) => onChange({ ...b, texto: opcional(v) })}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <CamposLista
+              id={`${id}-sim`}
+              rotulo="É para você se"
+              itens={b.paraQuem}
+              max={6}
+              onChange={(paraQuem) => onChange({ ...b, paraQuem })}
+            />
+            <CamposLista
+              id={`${id}-nao`}
+              rotulo="Não é para você se"
+              itens={b.naoEPara}
+              max={6}
+              onChange={(naoEPara) => onChange({ ...b, naoEPara })}
+            />
+          </div>
+          <CamposCta id={id} cta={b.cta} onChange={(cta) => onChange({ ...b, cta })} />
         </div>
       );
     case "checklist":

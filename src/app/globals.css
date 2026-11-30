@@ -40,6 +40,31 @@ a {
   }
 }
 
+/*
+ * Faixa de largura total: a seção continua na coluna do site, mas o fundo vai de
+ * ponta a ponta da tela. Dentro de um contêiner com overflow recortado (prévia do
+ * editor), a faixa fica contida nele.
+ */
+.faixa {
+  background-color: var(--faixa-cor);
+  /* A cor se estende 100vw para cada lado, só na horizontal, sem criar rolagem. */
+  border-image: conic-gradient(var(--faixa-cor) 0 0) fill 0 / 0 / 0 100vw;
+}
+/* No site, a última faixa da página cobre o respiro do fim e encosta no rodapé. */
+.site-principal .faixa-ultima {
+  margin-bottom: -7rem;
+}
+.faixa-escura {
+  --faixa-cor: var(--color-terra-texto);
+  color: var(--color-porcelana);
+}
+.faixa-clara {
+  --faixa-cor: var(--color-blush);
+}
+.faixa-escura :focus-visible {
+  outline-color: var(--color-champanhe);
+}
+
 /* Áreas em verde profundo: o foco precisa aparecer em dourado. */
 .bg-terra-texto :focus-visible,
 .bg-terra-escuro :focus-visible {
