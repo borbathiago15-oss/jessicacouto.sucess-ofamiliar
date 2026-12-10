@@ -33,7 +33,53 @@ export type DadosDoAtendimento = {
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
-export function montarRoteiro(base: string, d: DadosDoAtendimento): Etapa[] {
+/** Etapas que um contrato pode incluir ou deixar de fora (o contrato em si sempre aparece). */
+export const ETAPAS_OPCIONAIS = [
+  "familia",
+  "questionarios",
+  "raiox",
+  "organograma",
+  "pdca",
+  "relatorio",
+  "portal",
+] as const;
+export type EtapaOpcional = (typeof ETAPAS_OPCIONAIS)[number];
+export const ROTULO_ETAPA_OPCIONAL: Record<EtapaOpcional, string> = {
+  familia: "Família e pessoas",
+  questionarios: "Questionários",
+  raiox: "Raio-X Financeiro",
+  organograma: "Organograma",
+  pdca: "Plano de ação (PDCA)",
+  relatorio: "Relatório Executivo",
+  portal: "Entrega no portal do cliente",
+};
+
+/**
+ * Etapas do roteiro a partir dos contratos em andamento: a união do que cada um
+ * inclui. Contrato sem lista vale por todas; sem contrato em andamento, todas.
+ */
+export function etapasDosContratos(
+  contratos: { status: string; roteiro: string[] | null }[],
+): string[] | null {
+  const ativos = contratos.filter((c) => c.status === "active");
+  if (!ativos.length || ativos.some((c) => !c.roteiro)) return null;
+  return [...new Set(ativos.flatMap((c) => c.roteiro ?? []))];
+}
+
+/**
+ * `incluir`: chaves das etapas opcionais que fazem parte do atendimento
+ * (null = todas). O contrato sempre aparece.
+ */
+export function montarRoteiro(
+  base: string,
+  d: DadosDoAtendimento,
+  incluir: readonly string[] | null = null,
+): Etapa[] {
+  const todas = montarTodas(base, d);
+  return incluir ? todas.filter((e) => e.chave === "contrato" || incluir.includes(e.chave)) : todas;
+}
+
+function montarTodas(base: string, d: DadosDoAtendimento): Etapa[] {
   const etapas: Etapa[] = [];
   const temAnalise = (d.periodos ?? 0) > 0 || (d.cargos ?? 0) > 0 || (d.pessoas ?? 0) > 0;
 

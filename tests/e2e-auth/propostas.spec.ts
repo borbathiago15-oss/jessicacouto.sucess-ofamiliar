@@ -195,7 +195,10 @@ test("central do cliente: próximo passo, roteiro e concluir atendimento", async
 });
 
 test("caixa: plano de pagamento do contrato, recebimento e visões", async () => {
-  const page = rel.page;
+  // O financeiro tem permissão própria: só a administradora vê e altera o caixa.
+  await rel.page.goto("/admin/caixa");
+  await expect(rel.page.getByText("Você não tem acesso ao caixa")).toBeVisible();
+  const page = adm.page;
   await page.goto("/admin/empresas?ver=concluidos");
   await page.getByRole("link", { name: empresa }).click();
   await page.getByRole("link", { name: "Abrir contratos e propostas" }).click();
@@ -208,6 +211,12 @@ test("caixa: plano de pagamento do contrato, recebimento e visões", async () =>
   await expect(pagamentos).toContainText("Parcela 1 de 2");
   await expect(pagamentos).toContainText("Parcela 2 de 2");
   await expect(pagamentos).toContainText("Boleto");
+
+  // Etapas do atendimento: o contrato guarda o que foi vendido.
+  await page.getByText("Etapas deste atendimento").click();
+  await page.getByLabel("Organograma").uncheck();
+  await page.getByRole("button", { name: "Salvar etapas" }).click();
+  await expect(page.getByTestId("roteiro-aviso")).toHaveText("Roteiro do contrato salvo.");
   await semViolacoes(page);
 
   await page.goto("/admin/caixa");

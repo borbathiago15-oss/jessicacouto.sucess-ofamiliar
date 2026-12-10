@@ -6,6 +6,7 @@ import { FORMAS, ROTULO_FORMA, type Forma } from "@/modules/caixa/schema";
 import {
   adicionarParcela,
   desfazerRecebimento,
+  editarParcela,
   excluirParcela,
   gerarPlano,
   receber,
@@ -278,5 +279,72 @@ export function AcoesParcela({
       )}
       {aviso && !aviso.ok ? <Mensagem aviso={aviso} /> : null}
     </span>
+  );
+}
+
+/** Corrigir uma parcela em aberto: descrição, vencimento, valor e forma. */
+export function EditarParcela({
+  id,
+  empresaId,
+  parcela,
+}: {
+  id: string;
+  empresaId: string;
+  parcela: { label: string; due_on: string; amount: number; method: Forma };
+}) {
+  const [aviso, acao, pendente] = useActionState(editarParcela.bind(null, id, empresaId), null);
+  const p = `ep-${id}`;
+  return (
+    <details className="basis-full">
+      <summary className="text-terra-texto cursor-pointer text-[13.5px] font-semibold">
+        Editar parcela
+        <span className="sr-only">: {parcela.label}</span>
+      </summary>
+      <form action={acao} className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label htmlFor={`${p}-desc`} className={rotulo}>
+          Descrição
+          <input
+            id={`${p}-desc`}
+            name="label"
+            required
+            maxLength={80}
+            defaultValue={parcela.label}
+            className={campoClasses}
+          />
+        </label>
+        <label htmlFor={`${p}-venc`} className={rotulo}>
+          Vencimento
+          <input
+            id={`${p}-venc`}
+            name="due_on"
+            type="date"
+            required
+            defaultValue={parcela.due_on}
+            className={campoClasses}
+          />
+        </label>
+        <label htmlFor={`${p}-valor`} className={rotulo}>
+          Valor (R$)
+          <input
+            id={`${p}-valor`}
+            name="amount"
+            inputMode="decimal"
+            required
+            defaultValue={parcela.amount.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+            className={campoClasses}
+          />
+        </label>
+        <label htmlFor={`${p}-forma`} className={rotulo}>
+          Forma de pagamento
+          <SeletorForma id={`${p}-forma`} name="method" padrao={parcela.method} />
+        </label>
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
+          <Botao type="submit" tamanho="pequeno" variante="secundario" disabled={pendente}>
+            Salvar parcela
+          </Botao>
+          <Mensagem aviso={aviso} testid="parcela-aviso" />
+        </div>
+      </form>
+    </details>
   );
 }

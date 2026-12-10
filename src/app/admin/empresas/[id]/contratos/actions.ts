@@ -8,6 +8,7 @@ import {
   STATUS_CONTRATO,
   type StatusContrato,
 } from "@/modules/contratos/schema";
+import { ETAPAS_OPCIONAIS, type EtapaOpcional } from "@/modules/atendimento/roteiro";
 import { lerDecimal } from "@/modules/propostas/calculo";
 
 export type Aviso = { ok: boolean; mensagem: string } | null;
@@ -77,6 +78,41 @@ export async function editarContrato(
   revalidatePath(`/admin/empresas/${empresaId}`, "layout");
   revalidatePath("/admin/empresas");
   return { ok: true, mensagem: "Contrato atualizado." };
+}
+
+/** Define quais etapas do roteiro fazem parte deste contrato (vazio = todas). */
+export async function definirRoteiro(
+  empresaId: string,
+  contratoId: string,
+  _: Aviso,
+  form: FormData,
+): Promise<Aviso> {
+  if (!uuid.safeParse(empresaId).success || !uuid.safeParse(contratoId).success)
+    return { ok: false, mensagem: "Inválido." };
+  const marcadas = form
+    .getAll("etapa")
+    .map(String)
+    .filter((e): e is EtapaOpcional => (ETAPAS_OPCIONAIS as readonly string[]).includes(e));
+  // Todas marcadas é o mesmo que não restringir.
+  const roteiro = marcadas.length === ETAPAS_OPCIONAIS.length ? null : marcadas;
+  if (roteiro && roteiro.length === 0) return { ok: false, mensagem: "Marque ao menos uma etapa." };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false, mensagem: "Supabase não configurado." };
+  const { data, error } = await supabase
+    .from("contracts")
+    .update({ roteiro })
+    .eq("id", contratoId)
+    .eq("organization_id", empresaId)
+    .select("id");
+  if (error) return erro(error, "Não foi possível salvar.");
+  if (!data?.length) return { ok: false, mensagem: "Sem permissão para esta ação." };
+  revalidatePath(`/admin/empresas/${empresaId}`, "layout");
+  return {
+    ok: true,
+    mensagem: roteiro
+      ? "Roteiro do contrato salvo."
+      : "Roteiro do contrato salvo: todas as etapas fazem parte.",
+  };
 }
 
 export async function mudarStatusContrato(

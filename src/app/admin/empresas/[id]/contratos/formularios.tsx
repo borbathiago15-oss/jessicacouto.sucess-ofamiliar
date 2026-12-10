@@ -2,8 +2,19 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { Botao, campoClasses } from "@/components/ui";
+import {
+  ETAPAS_OPCIONAIS,
+  ROTULO_ETAPA_OPCIONAL,
+  type EtapaOpcional,
+} from "@/modules/atendimento/roteiro";
 import type { StatusContrato } from "@/modules/contratos/schema";
-import { editarContrato, mudarStatusContrato, registrarContrato, type Aviso } from "./actions";
+import {
+  definirRoteiro,
+  editarContrato,
+  mudarStatusContrato,
+  registrarContrato,
+  type Aviso,
+} from "./actions";
 
 const rotulo = "grid gap-1 text-[13px] font-semibold";
 
@@ -228,6 +239,74 @@ export function EditarContrato({
           {aviso ? (
             <p
               role="status"
+              className={aviso.ok ? "text-ok m-0 text-sm" : "text-critico m-0 text-sm"}
+            >
+              {aviso.mensagem}
+            </p>
+          ) : null}
+        </div>
+      </form>
+    </details>
+  );
+}
+
+/** Quais etapas do roteiro fazem parte deste contrato (o que foi vendido). */
+export function RoteiroDoContrato({
+  empresaId,
+  contratoId,
+  roteiro,
+}: {
+  empresaId: string;
+  contratoId: string;
+  /** null = todas as etapas. */
+  roteiro: string[] | null;
+}) {
+  const [aviso, acao, pendente] = useActionState(
+    definirRoteiro.bind(null, empresaId, contratoId),
+    null,
+  );
+  const marcada = (e: EtapaOpcional) => !roteiro || roteiro.includes(e);
+  return (
+    <details className="border-linho border-t pt-3">
+      <summary className="text-terra-texto cursor-pointer text-[14px] font-semibold">
+        Etapas deste atendimento
+        <span className="text-mudo font-normal">
+          {" · "}
+          {roteiro ? `${roteiro.length} de ${ETAPAS_OPCIONAIS.length}` : "todas"}
+        </span>
+      </summary>
+      <form action={acao} className="mt-3 grid gap-3">
+        <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0 sm:grid-cols-2">
+          <legend className="text-mudo mb-2 text-[13.5px]">
+            Marque o que faz parte do serviço vendido. Só as etapas marcadas aparecem no roteiro do
+            cliente.
+          </legend>
+          {ETAPAS_OPCIONAIS.map((e) => (
+            <label
+              key={e}
+              htmlFor={`rt-${contratoId}-${e}`}
+              className="flex items-center gap-2 text-[14.5px]"
+            >
+              <input
+                id={`rt-${contratoId}-${e}`}
+                type="checkbox"
+                name="etapa"
+                value={e}
+                defaultChecked={marcada(e)}
+                className="accent-terra-texto size-4"
+              />
+              {ROTULO_ETAPA_OPCIONAL[e]}
+            </label>
+          ))}
+        </fieldset>
+        <div className="flex flex-wrap items-center gap-3">
+          <Botao type="submit" tamanho="pequeno" disabled={pendente}>
+            Salvar etapas
+          </Botao>
+          {aviso ? (
+            <p
+              role="status"
+              data-testid="roteiro-aviso"
               className={aviso.ok ? "text-ok m-0 text-sm" : "text-critico m-0 text-sm"}
             >
               {aviso.mensagem}

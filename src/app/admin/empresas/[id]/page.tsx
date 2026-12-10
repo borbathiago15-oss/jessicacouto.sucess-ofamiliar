@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { BotaoLink, Cartao, Chamada, Selo, Titulo } from "@/components/ui";
-import { montarRoteiro, progresso, proximaEtapa } from "@/modules/atendimento/roteiro";
+import {
+  etapasDosContratos,
+  montarRoteiro,
+  progresso,
+  proximaEtapa,
+} from "@/modules/atendimento/roteiro";
 import { resumoDoCaixa } from "@/modules/caixa/schema";
 import type { StatusContrato } from "@/modules/contratos/schema";
 import { ROTULO_SITUACAO_CLIENTE, situacaoDoCliente } from "@/modules/contratos/situacao";
@@ -32,6 +37,7 @@ export default async function EmpresaPage({ params }: { params: Promise<{ id: st
   const pode = {
     contratos: acesso.pode("proposals.read"),
     gerirContratos: acesso.pode("proposals.manage"),
+    caixa: acesso.pode("cash.read"),
     analises: acesso.pode("analyses.read"),
     pessoas: acesso.pode("participants.read"),
     questionarios: acesso.pode("diagnostics.read"),
@@ -58,7 +64,7 @@ export default async function EmpresaPage({ params }: { params: Promise<{ id: st
       ? supabase
           .from("contracts")
           .select(
-            "id, service_name, total_value, status, proposal_id, ends_on, contract_payments(due_on, amount, paid_on, paid_amount)",
+            "id, service_name, total_value, status, proposal_id, ends_on, roteiro, contract_payments(due_on, amount, paid_on, paid_amount)",
           )
           .eq("organization_id", id)
           .order("created_at", { ascending: false })
@@ -116,31 +122,40 @@ export default async function EmpresaPage({ params }: { params: Promise<{ id: st
   const sessoes = sessoesR?.data ?? [];
   const acoes = (acoesR?.data ?? []).filter((a) => a.phase !== "discarded");
 
-  const etapas = montarRoteiro(base, {
-    contratos: pode.contratos ? { ativos: ativos.length, total: contratos.length } : undefined,
-    pessoas: pessoasR ? contar(pessoasR) : undefined,
-    questionarios: sessoesR
-      ? {
-          enviados: sessoes.filter((s) => s.status !== "abandoned").length,
-          respondidos: sessoes.filter((s) => s.status === "completed").length,
-        }
-      : undefined,
-    periodos: periodosR ? contar(periodosR) : undefined,
-    cargos: cargosR ? contar(cargosR) : undefined,
-    acoes: acoesR
-      ? { total: acoes.length, concluidas: acoes.filter((a) => a.phase === "done").length }
-      : undefined,
-    relatorio:
-      pode.analises && publicadosR
-        ? { publicados: contar(publicadosR) }
-        : pode.analises
-          ? { publicados: 0 }
-          : undefined,
-    portal:
-      publicadosR && membrosR
-        ? { membros: contar(membrosR), publicados: contar(publicadosR) }
+  const etapas = montarRoteiro(
+    base,
+    {
+      contratos: pode.contratos ? { ativos: ativos.length, total: contratos.length } : undefined,
+      pessoas: pessoasR ? contar(pessoasR) : undefined,
+      questionarios: sessoesR
+        ? {
+            enviados: sessoes.filter((s) => s.status !== "abandoned").length,
+            respondidos: sessoes.filter((s) => s.status === "completed").length,
+          }
         : undefined,
-  });
+      periodos: periodosR ? contar(periodosR) : undefined,
+      cargos: cargosR ? contar(cargosR) : undefined,
+      acoes: acoesR
+        ? { total: acoes.length, concluidas: acoes.filter((a) => a.phase === "done").length }
+        : undefined,
+      relatorio:
+        pode.analises && publicadosR
+          ? { publicados: contar(publicadosR) }
+          : pode.analises
+            ? { publicados: 0 }
+            : undefined,
+      portal:
+        publicadosR && membrosR
+          ? { membros: contar(membrosR), publicados: contar(publicadosR) }
+          : undefined,
+    },
+    etapasDosContratos(
+      contratos.map((c) => ({
+        status: c.status as string,
+        roteiro: (c.roteiro as string[] | null) ?? null,
+      })),
+    ),
+  );
   const proxima = proximaEtapa(etapas);
   const { feitas, total, fracao } = progresso(etapas);
   const concluido = contratos.length > 0 && ativos.length === 0;
@@ -291,7 +306,7 @@ export default async function EmpresaPage({ params }: { params: Promise<{ id: st
               <h2 id="contratos" className="font-display m-0 text-xl">
                 Contratos e propostas
               </h2>
-              {contratos.length ? (
+              {contratos.length && pode.caixa ? (
                 <p className="m-0 text-[14.5px]" data-testid="empresa-caixa">
                   {temParcelas ? (
                     <>

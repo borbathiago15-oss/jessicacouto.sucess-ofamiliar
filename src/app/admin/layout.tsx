@@ -59,7 +59,7 @@ function menu(a: Acesso, alertas: number): GrupoMenu[] {
           rotulo: "Empresas",
           icone: "empresas" as const,
         },
-        a.pode("proposals.read") && {
+        a.pode("cash.read") && {
           href: "/admin/caixa",
           rotulo: "Caixa",
           icone: "caixa" as const,
