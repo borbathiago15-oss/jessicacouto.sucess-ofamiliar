@@ -16,7 +16,7 @@ import {
 } from "@/modules/caixa/schema";
 import { diaDe } from "@/modules/funil/schema";
 import { brl } from "@/modules/propostas/calculo";
-import { AcoesParcela } from "./formularios";
+import { AcoesParcela, EditarParcela } from "./formularios";
 
 export const metadata = { title: "Caixa" };
 
@@ -39,7 +39,7 @@ export default async function CaixaPage({
   await enforceAdminRoute("/admin/caixa");
   const acesso = await meuAcesso();
   if (!acesso?.session_valid) redirect("/admin/sair?motivo=sessao");
-  if (!acesso.pode("proposals.read")) {
+  if (!acesso.pode("cash.read")) {
     return (
       <main className="mx-auto grid max-w-3xl gap-4 px-6 py-16">
         <Titulo>Caixa</Titulo>
@@ -49,7 +49,7 @@ export default async function CaixaPage({
   }
   const { ver } = await searchParams;
   const visao: Visao = ver && ver in VISOES ? (ver as Visao) : "abertas";
-  const podeGerir = acesso.pode("proposals.manage");
+  const podeGerir = acesso.pode("cash.manage");
 
   const supabase = (await createSupabaseServerClient())!;
   const { data } = await supabase
@@ -211,6 +211,20 @@ export default async function CaixaPage({
                     recebida={!!p.paid_on}
                     hoje={hoje}
                   />
+                ) : null}
+                {podeGerir && !p.paid_on ? (
+                  <div className="md:col-span-3">
+                    <EditarParcela
+                      id={p.id}
+                      empresaId={p.empresaId}
+                      parcela={{
+                        label: p.label,
+                        due_on: p.due_on,
+                        amount: p.amount,
+                        method: p.method,
+                      }}
+                    />
+                  </div>
                 ) : null}
               </li>
             );

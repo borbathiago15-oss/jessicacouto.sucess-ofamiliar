@@ -47,3 +47,38 @@ describe("roteiro do atendimento", () => {
     expect(progresso(r).fracao).toBe(1);
   });
 });
+
+describe("roteiro por contrato", () => {
+  it("mostra só as etapas incluídas, e o contrato sempre", async () => {
+    const { etapasDosContratos } = await import("@/modules/atendimento/roteiro");
+    const dados = {
+      contratos: { ativos: 1, total: 1 },
+      pessoas: 0,
+      periodos: 0,
+      cargos: 0,
+      relatorio: { publicados: 0 },
+    };
+    expect(montarRoteiro(base, dados, ["raiox", "relatorio"]).map((e) => e.chave)).toEqual([
+      "contrato",
+      "raiox",
+      "relatorio",
+    ]);
+    expect(montarRoteiro(base, dados, null)).toHaveLength(5);
+
+    // União dos contratos em andamento; contrato sem lista vale por todas.
+    expect(
+      etapasDosContratos([
+        { status: "active", roteiro: ["raiox"] },
+        { status: "active", roteiro: ["familia", "raiox"] },
+        { status: "completed", roteiro: ["pdca"] },
+      ]),
+    ).toEqual(["raiox", "familia"]);
+    expect(
+      etapasDosContratos([
+        { status: "active", roteiro: ["raiox"] },
+        { status: "active", roteiro: null },
+      ]),
+    ).toBeNull();
+    expect(etapasDosContratos([{ status: "completed", roteiro: ["raiox"] }])).toBeNull();
+  });
+});

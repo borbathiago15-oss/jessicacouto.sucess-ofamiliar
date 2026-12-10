@@ -10,9 +10,9 @@ import {
   type Forma,
 } from "@/modules/caixa/schema";
 import { brl, rotuloDaProposta, type StatusProposta } from "@/modules/propostas/calculo";
-import { AcoesParcela, GerarPlano, NovaParcela } from "../../../caixa/formularios";
+import { AcoesParcela, EditarParcela, GerarPlano, NovaParcela } from "../../../caixa/formularios";
 import { carregarEmpresa } from "../carregar";
-import { EditarContrato, NovoContrato, SituacaoContrato } from "./formularios";
+import { EditarContrato, NovoContrato, RoteiroDoContrato, SituacaoContrato } from "./formularios";
 
 export const metadata = { title: "Contratos e propostas" };
 
@@ -90,6 +90,18 @@ function Pagamentos({
                     hoje={hoje}
                   />
                 ) : null}
+                {podeGerir && !p.paid_on ? (
+                  <EditarParcela
+                    id={p.id}
+                    empresaId={empresaId}
+                    parcela={{
+                      label: p.label,
+                      due_on: p.due_on,
+                      amount: Number(p.amount),
+                      method: p.method,
+                    }}
+                  />
+                ) : null}
               </li>
             );
           })}
@@ -120,12 +132,14 @@ export default async function ContratosPage({ params }: { params: Promise<{ id: 
     "proposals.read",
   );
   const podeGerir = acesso.pode("proposals.manage");
+  const podeVerCaixa = acesso.pode("cash.read");
+  const podeGerirCaixa = acesso.pode("cash.manage");
 
   const [contratosR, propostasR, servicosR] = await Promise.all([
     supabase
       .from("contracts")
       .select(
-        "id, service_name, total_value, starts_on, ends_on, status, notes, proposal_id, payment_method, proposals(number), contract_payments(id, label, due_on, amount, method, paid_on, paid_amount)",
+        "id, service_name, total_value, starts_on, ends_on, status, notes, proposal_id, payment_method, roteiro, proposals(number), contract_payments(id, label, due_on, amount, method, paid_on, paid_amount)",
       )
       .eq("organization_id", id)
       .order("created_at", { ascending: false }),
@@ -216,16 +230,25 @@ export default async function ContratosPage({ params }: { params: Promise<{ id: 
                         />
                       ) : null}
                     </div>
-                    <Pagamentos
-                      empresaId={id}
-                      empresaNome={empresa.trade_name}
-                      contratoId={c.id}
-                      total={c.total_value === null ? null : Number(c.total_value)}
-                      forma={(c.payment_method as Forma | null) ?? null}
-                      parcelas={(c.contract_payments ?? []) as ParcelaLinha[]}
-                      hoje={hoje}
-                      podeGerir={podeGerir}
-                    />
+                    {podeGerir ? (
+                      <RoteiroDoContrato
+                        empresaId={id}
+                        contratoId={c.id}
+                        roteiro={(c.roteiro as string[] | null) ?? null}
+                      />
+                    ) : null}
+                    {podeVerCaixa ? (
+                      <Pagamentos
+                        empresaId={id}
+                        empresaNome={empresa.trade_name}
+                        contratoId={c.id}
+                        total={c.total_value === null ? null : Number(c.total_value)}
+                        forma={(c.payment_method as Forma | null) ?? null}
+                        parcelas={(c.contract_payments ?? []) as ParcelaLinha[]}
+                        hoje={hoje}
+                        podeGerir={podeGerirCaixa}
+                      />
+                    ) : null}
                     {podeGerir ? (
                       <EditarContrato
                         empresaId={id}

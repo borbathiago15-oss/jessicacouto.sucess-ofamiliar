@@ -156,3 +156,35 @@ export async function excluirParcela(id: string, empresaId?: string): Promise<Av
   revalidar(empresaId);
   return { ok: true, mensagem: "Parcela excluída." };
 }
+
+/** Corrige uma parcela em aberto: descrição, vencimento, valor e forma. */
+export async function editarParcela(
+  id: string,
+  empresaId: string,
+  _: Aviso,
+  form: FormData,
+): Promise<Aviso> {
+  if (!uuid.safeParse(id).success) return { ok: false, mensagem: "Inválido." };
+  const dados = parcelaSchema.safeParse({
+    label: form.get("label"),
+    due_on: String(form.get("due_on") ?? ""),
+    amount: lerDecimal(String(form.get("amount") ?? "")) ?? 0,
+    method: form.get("method"),
+  });
+  if (!dados.success) return { ok: false, mensagem: dados.error.issues[0]!.message };
+  const supabase = await cliente();
+  const { data, error } = await supabase
+    .from("contract_payments")
+    .update(dados.data)
+    .eq("id", id)
+    .is("paid_on", null)
+    .select("id");
+  if (error) return erro(error, "Não foi possível salvar a parcela.");
+  if (!data?.length)
+    return {
+      ok: false,
+      mensagem: "Parcela recebida não é alterada: desfaça o recebimento antes.",
+    };
+  revalidar(empresaId);
+  return { ok: true, mensagem: "Parcela atualizada." };
+}
