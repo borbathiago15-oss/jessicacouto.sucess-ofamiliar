@@ -52,8 +52,8 @@ export function ImagemCms({
       srcSet={props.srcSet}
       sizes={props.sizes}
       alt={alt}
-      loading={props.loading}
-      fetchPriority={props.fetchPriority}
+      loading={prioridade ? "eager" : "lazy"}
+      fetchPriority={prioridade ? "high" : undefined}
       decoding="async"
       className={className}
     />
