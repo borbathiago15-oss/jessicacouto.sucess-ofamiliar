@@ -3,8 +3,10 @@
 import { z } from "zod";
 import { createSupabaseAnonClient } from "@/lib/supabase/anon";
 import {
+  previaSchema,
   resultadoSchema,
   TEMPO_MINIMO_MS,
+  type PreviaDiagnostico,
   type ResultadoDiagnostico,
 } from "@/modules/diagnostico/schema";
 
@@ -89,4 +91,30 @@ export async function enviarDiagnostico(
       mensagem: "Recebemos suas respostas, mas o resultado não pôde ser exibido.",
     };
   return { status: "pronto", resultado: resultado.data };
+}
+
+const entradaPrevia = z.object({
+  versao: z.uuid(),
+  respostas: z.record(z.string().max(40), z.array(z.string().max(40)).max(12)),
+});
+
+/**
+ * Prévia do resultado antes do cadastro: nível de cada tema pelas respostas marcadas.
+ * Não grava nada. Qualquer falha devolve null e o formulário segue sem a prévia.
+ */
+export async function previaDoDiagnostico(
+  versao: string,
+  respostas: Record<string, string[]>,
+): Promise<PreviaDiagnostico | null> {
+  const dados = entradaPrevia.safeParse({ versao, respostas });
+  if (!dados.success) return null;
+  const supabase = createSupabaseAnonClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("triage_preview", {
+    p_version: dados.data.versao,
+    p_answers: dados.data.respostas,
+  });
+  if (error) return null;
+  const previa = previaSchema.safeParse(data);
+  return previa.success ? previa.data : null;
 }

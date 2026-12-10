@@ -220,13 +220,28 @@ export function faltaResponder(f: FormularioPublico, r: Respostas): string | nul
 
 export type Leitura = ResultadoDiagnostico["leituras"][number];
 
+/** Prévia antes do cadastro: só o nível de cada tema, sem os textos da leitura. */
+export const previaSchema = z.object({
+  temas: z.array(
+    z.object({
+      chave: z.string(),
+      dimensao: z.string(),
+      nivel: z.enum(NIVEIS_LEITURA),
+      indice: z.boolean().optional(),
+    }),
+  ),
+});
+export type PreviaDiagnostico = z.infer<typeof previaSchema>;
+
 const PESO: Record<NivelLeitura, number> = { atencao: 0, construcao: 1, estruturado: 2 };
 
 /**
  * Temas da leitura na ordem das perguntas, cada um com o nível mais sensível entre
  * as respostas dele (uma múltipla escolha pode ter mais de uma leitura).
  */
-export function mapaDeTemas(leituras: Leitura[]): { dimensao: string; nivel: NivelLeitura }[] {
+export function mapaDeTemas(
+  leituras: Pick<Leitura, "dimensao" | "nivel">[],
+): { dimensao: string; nivel: NivelLeitura }[] {
   const mapa = new Map<string, NivelLeitura>();
   for (const l of leituras) {
     const atual = mapa.get(l.dimensao);
@@ -244,7 +259,9 @@ export type IndiceDePreparo = { valor: number; faixa: NivelLeitura; temas: strin
  * 0 (pede atenção), 50 (em construção) ou 100 (estruturado), pelo nível mais sensível
  * do tema. Null quando nenhum tema entra (inclusive em resultados antigos).
  */
-export function indiceDePreparo(leituras: Leitura[]): IndiceDePreparo | null {
+export function indiceDePreparo(
+  leituras: Pick<Leitura, "dimensao" | "nivel" | "indice">[],
+): IndiceDePreparo | null {
   const temas = mapaDeTemas(leituras.filter((l) => l.indice === true));
   if (temas.length === 0) return null;
   const valor = Math.round(temas.reduce((s, t) => s + PONTOS[t.nivel], 0) / temas.length);

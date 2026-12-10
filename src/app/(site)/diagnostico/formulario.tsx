@@ -6,11 +6,14 @@ import { Botao, campoClasses } from "@/components/ui";
 import { medir } from "@/lib/medicao";
 import {
   faltaResponder,
+  indiceDePreparo,
+  mapaDeTemas,
   type FormularioPublico,
+  type PreviaDiagnostico,
   type Respostas,
 } from "@/modules/diagnostico/schema";
-import { enviarDiagnostico, type EstadoDiagnostico } from "./actions";
-import { Resultado } from "./resultado";
+import { enviarDiagnostico, previaDoDiagnostico, type EstadoDiagnostico } from "./actions";
+import { CartaoIndice, Regua, Resultado, SeloLeitura } from "./resultado";
 
 const rotulo = "grid gap-1 text-[14px] font-semibold";
 
@@ -23,6 +26,7 @@ export function FormularioDiagnostico({ f }: { f: FormularioPublico }) {
   const [aberta, setAberta] = useState("");
   const [inicio, setInicio] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [previa, setPrevia] = useState<PreviaDiagnostico | null>(null);
 
   const total = f.perguntas.length;
   const enviado = estado.status === "pronto";
@@ -38,6 +42,23 @@ export function FormularioDiagnostico({ f }: { f: FormularioPublico }) {
   useEffect(() => {
     if (enviado) medir("diagnostico_enviado");
   }, [enviado]);
+
+  // Ao chegar ao cadastro, busca a prévia (nível de cada tema) para mostrar na hora.
+  const noCadastro = passo >= total;
+  useEffect(() => {
+    if (!noCadastro) return;
+    let ativo = true;
+    previaDoDiagnostico(f.versao, respostas).then((p) => {
+      if (ativo) setPrevia(p);
+    });
+    return () => {
+      ativo = false;
+    };
+    // As respostas não mudam enquanto a pessoa está no cadastro.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noCadastro, f.versao]);
+  const temasPrevia = previa ? mapaDeTemas(previa.temas) : [];
+  const indicePrevia = previa ? indiceDePreparo(previa.temas) : null;
 
   if (estado.status === "pronto") return <Resultado r={estado.resultado} />;
 
@@ -174,9 +195,47 @@ export function FormularioDiagnostico({ f }: { f: FormularioPublico }) {
               campo.value = String(Math.round(e.timeStamp - inicio));
           }}
         >
+          {temasPrevia.length ? (
+            <section
+              aria-labelledby="previa"
+              data-testid="diagnostico-previa"
+              className="grid gap-5 pb-2"
+            >
+              <div className="grid gap-1">
+                <h2
+                  id="previa"
+                  className="font-display m-0 text-[clamp(1.6rem,3.4vw,2.3rem)] leading-tight font-medium"
+                >
+                  O seu retrato inicial
+                </h2>
+                <p className="text-mudo m-0 text-[15px]">
+                  Onde a sua família está hoje em cada tema, pelas suas respostas.
+                </p>
+              </div>
+              {indicePrevia ? <CartaoIndice indice={indicePrevia} /> : null}
+              <ul className="border-linho m-0 grid list-none border-t p-0">
+                {temasPrevia.map((t) => (
+                  <li
+                    key={t.dimensao}
+                    className="border-linho grid items-center gap-2 border-b py-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:gap-6"
+                  >
+                    <b className="font-display text-lg font-semibold">{t.dimensao}</b>
+                    <Regua nivel={t.nivel} />
+                    <SeloLeitura nivel={t.nivel} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <h2 className="font-display m-0 text-[clamp(1.6rem,3.4vw,2.3rem)] leading-tight font-medium">
-            Para onde envio a sua leitura?
+            {temasPrevia.length ? "Receba a leitura completa" : "Para onde envio a sua leitura?"}
           </h2>
+          {temasPrevia.length ? (
+            <p className="text-mudo m-0 max-w-[60ch] text-[15px]">
+              Por que cada ponto importa, o que fazer em cada tema e as prioridades para os próximos
+              90 dias, com opção de salvar em PDF.
+            </p>
+          ) : null}
           <input type="hidden" name="versao" value={f.versao} />
           <input type="hidden" name="respostas" value={JSON.stringify(respostas)} />
           <input type="hidden" name="aberta" value={aberta} />
